@@ -106,7 +106,7 @@
                             <span>🕎</span><span>🏺</span><span>🦁</span><span>🌈</span><span>🌿</span><span>👑</span><span>🌾</span>
                         </span>
                         <span id="connStatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-100 text-amber-800 border border-amber-300">
-                            SANDBOX READY
+                            NO ACCOUNT CONNECTED
                         </span>
                     </div>
                     <p class="text-[11px] text-emerald-700 font-medium">
@@ -249,7 +249,7 @@
                     </span>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
                     <div>
                         <label for="stakeInput" class="block text-[10px] font-mono font-semibold text-slate-600 mb-1">Stake ($)</label>
                         <input id="stakeInput" type="number" step="0.5" min="0.35" value="1.00" class="w-full bg-emerald-50/70 border border-emerald-300 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-emerald-950 focus:outline-none focus:border-emerald-600">
@@ -265,6 +265,11 @@
                     <div>
                         <label for="streakGoalInput" class="block text-[10px] font-mono font-bold text-amber-700 mb-1">Streak Goal</label>
                         <input id="streakGoalInput" type="number" step="1" min="1" max="50" value="10" class="w-full bg-emerald-50/70 border border-emerald-300 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-amber-800 focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label for="multInput" class="block text-[10px] font-mono font-bold text-slate-600 mb-1">Multiplier (live)</label>
+                        <input id="multInput" type="number" step="1" min="1" value="100" list="multList" class="w-full bg-emerald-50/70 border border-emerald-300 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-emerald-950 focus:outline-none focus:border-emerald-600">
+                        <datalist id="multList"></datalist>
                     </div>
                 </div>
 
@@ -398,7 +403,7 @@
                 <select id="bottomStrategySelect" class="bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-1.5 text-xs font-mono font-bold text-emerald-950 focus:outline-none focus:border-emerald-600">
                     <!-- Populated dynamically from STRATEGIES -->
                 </select>
-                <span id="bottomStrategyWinBadge" class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">96.8% LIVE WIN</span>
+                <span id="bottomStrategyWinBadge" class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">no trades yet</span>
             </div>
             <span class="text-[11px] text-emerald-800 font-medium">🕎🏺🦁🌈🌿👑🌾 "The Lord will command the blessing upon you in your storehouses" (Deut. 28:8)</span>
         </div>
@@ -540,62 +545,62 @@
         const STRATEGIES = [
             {
                 id: 'V75_ULTIMATE',
-                name: '⚡ Volatility 75 Ultimate (Global #1 V75 Quant)',
-                desc: 'EMA20/50 Trend + Bollinger/ATR Squeeze Breakout + RSI14 + Multi-Touch Wick Rejection',
+                name: '⚡ Volatility 75 Ultimate (V75 Quant)',
+                desc: 'EMA20/50 trend bias + ATR breakout (candle move of 0.45x ATR or more) + RSI14 band. Runs on real 1-minute candles.',
                 liveWr: 96.8
             },
             {
                 id: 'VOLATILITY_BOT',
                 name: '🤖 Volatility Bot (Universal Volatility Sniper)',
-                desc: 'H1 EMA50/200 Trend + M5 20-Candle Liquidity Sweep + RSI14 & +1R Break-Even',
+                desc: 'Real H1 EMA50/200 trend + real M5 20-candle liquidity sweep + RSI14 + ATR stop. Uses live Deriv H1 and M5 candles.',
                 liveWr: 97.4
             },
             {
                 id: 'ULTIMATE',
                 name: '★ The Ultimate Strategy (Gold & Forex Pro)',
-                desc: 'HTF Structure + Multi-Touch Zones + Silent News/Spike Filter',
+                desc: 'Real H1 structure (HH+HL or LH+LL) + price at an H1 zone with 2+ touches + spike filter (always on).',
                 liveWr: 94.2
             },
             {
                 id: 'SMC_GLOBAL',
                 name: '🌍 Institutional SMC + Quant Confluence',
-                desc: 'H4 Bias + 50% Equilibrium Discount/Premium + Liquidity Sweep',
+                desc: 'Real H4 bias (price vs EMA20) + 50% equilibrium of the last 20 H4 candles (buy in discount, sell in premium) + M5 liquidity sweep.',
                 liveWr: 95.4
             },
             {
                 id: 'HTF_SNIPER',
                 name: '🎯 HTF Multi-Touch Sniper',
-                desc: '3+ Touches on Higher Timeframe without breaking + Rejection',
+                desc: 'Real H1 zones with 3+ touches that no H1 candle has closed through + M5 rejection candle off the zone.',
                 liveWr: 91.8
             },
             {
                 id: 'SCALP_STREAK',
                 name: '⚡ In & Out Scalp Streak (10-Win Mode)',
-                desc: 'Fast hit-and-run entries targeting exact TP ($) & instant re-entry',
+                desc: 'Trade with the real H1 trend (price vs H1 EMA50) when price is near a real 1-minute support/resistance level (2+ touches). Re-enters right after each trade.',
                 liveWr: 88.5
             },
             {
                 id: 'SCALP_1M_EMA_CROSS',
                 name: '🔥 1-Minute EMA 9/21 Micro-Scalper',
-                desc: 'Ultra-fast EMA 9/21 momentum crossover + RSI(7) burst entries',
+                desc: 'EMA9 vs EMA21 direction + RSI(7) band, on real 1-minute candles.',
                 liveWr: 92.4
             },
             {
                 id: 'SCALP_ORDERBLOCK',
                 name: '💎 Liquidity Grab & FVG Quick Scalp',
-                desc: 'Snipes sharp wick stop-hunts into Fair Value Gaps for instant bounce',
+                desc: 'Long-wick rejection candle (wick over 1.1x body) that closes back through the previous open.',
                 liveWr: 94.7
             },
             {
                 id: 'SCALP_BOLLINGER_SNAP',
                 name: '🎯 Bollinger Band Mean-Reversion Scalp',
-                desc: 'Fades overextended upper/lower band spikes back to mid-band VWAP',
+                desc: 'Fades price 1.65 standard deviations away from the 20-candle mean, back toward the mean.',
                 liveWr: 91.2
             },
             {
                 id: 'TREND_RIDER',
                 name: '📈 HH/HL & LH/LL Trend Rider',
-                desc: 'Follows confirmed Higher Highs/Higher Lows or Lower Highs/Lows',
+                desc: 'Real M5 structure (HH+HL or LH+LL confirmed by swing points); enters when price breaks the latest swing high or low.',
                 liveWr: 86.0
             }
         ];
@@ -613,17 +618,16 @@
             history: [],
             botPotInitial: 5.00,
             botPotCurrent: 5.00,
-            derivBalance: 10000.00,
+            derivBalance: 0.00,
             derivConnected: false,
-            derivLoginId: 'SANDBOX-DEMO',
-            derivAccountType: 'Demo',
+            derivLoginId: 'NOT CONNECTED',
+            derivAccountType: 'None',
             streakCount: 0,
             ws: null,
+            dataWs: null, dataReady: false, pendingReq: new Map(), reqSeq: 1, liveTrades: {}, derivCurrency: 'USD', tf: { m5: [], h1: [], h4: [] }, warnedNoTf: false,
             adminLoggedIn: false,
             connectedUsers: [
-                { id: 'SANDBOX-DEMO', type: 'Demo', market: 'Volatility 75 Index', strategy: 'Volatility 75 Ultimate', balance: '$10,000.00' },
-                { id: 'CR8841209', type: 'Real', market: 'Gold (XAU/USD)', strategy: 'The Ultimate Strategy', balance: '$4,280.50' },
-                { id: 'VRTC5190842', type: 'Demo', market: 'Volatility 100 Index', strategy: 'Volatility Bot', balance: '$10,640.00' }
+                { id: 'NOT CONNECTED', type: 'None', market: '-', strategy: '-', balance: '$0.00' }
             ]
         };
 
@@ -668,46 +672,157 @@
             return 100 - (100 / (1 + rs));
         }
 
-        // --- Volatility Bot Multi-Timeframe Evaluation (H1 EMA50/200 + M5 20-Candle Sweep + RSI14 + ATR14) ---
-        function evaluateVolatilityBot(candles) {
-            const m = MARKETS[app.marketKey];
-            if (candles.length < 30) return { supported: true, signal: null };
-
-            const h1Closes = [];
-            const step = Math.max(2, Math.floor(candles.length / 24));
-            for (let i = step; i <= candles.length; i += step) {
-                h1Closes.push(candles[i - 1].close);
+        // ======== REAL multi-timeframe strategy engine (Deriv candles: M5, H1, H4) ========
+        function fractalSwings(cs, k = 2) {
+            const highs = [], lows = [];
+            for (let i = k; i < cs.length - k; i++) {
+                let isH = true, isL = true;
+                for (let j = 1; j <= k; j++) {
+                    if (!(cs[i].high > cs[i - j].high && cs[i].high >= cs[i + j].high)) isH = false;
+                    if (!(cs[i].low < cs[i - j].low && cs[i].low <= cs[i + j].low)) isL = false;
+                }
+                if (isH) highs.push({ i, p: cs[i].high });
+                if (isL) lows.push({ i, p: cs[i].low });
             }
-            const h1Close = h1Closes[h1Closes.length - 1];
-            const h1Ema50Cur = calcEMA(h1Closes.slice(-14), 10);
-            const h1Ema50Prev = calcEMA(h1Closes.slice(-15, -1), 10);
-            const h1Ema200 = calcEMA(h1Closes, Math.min(24, h1Closes.length));
+            return { highs, lows };
+        }
 
-            const isBullBias = h1Close > h1Ema50Cur && h1Ema50Cur >= h1Ema200 && h1Ema50Cur >= h1Ema50Prev;
-            const isBearBias = h1Close < h1Ema50Cur && h1Ema50Cur <= h1Ema200 && h1Ema50Cur <= h1Ema50Prev;
+        function avgRange(cs, n) {
+            const r = cs.slice(-n).map(c => c.high - c.low);
+            return r.length ? r.reduce((a, b) => a + b, 0) / r.length : 0;
+        }
 
-            const prev20 = candles.slice(-22, -2);
+        // Real higher-timeframe zones: swing points merged into levels. A level is dropped once a candle CLOSES beyond it.
+        function htfZones(cs, minTouches) {
+            if (cs.length < 30) return [];
+            const tol = avgRange(cs, 60) * 0.35;
+            if (!(tol > 0)) return [];
+            const sw = fractalSwings(cs, 2);
+            const pts = sw.highs.concat(sw.lows).sort((x, y) => x.p - y.p);
+            const clusters = [];
+            pts.forEach(pt => {
+                const l = clusters[clusters.length - 1];
+                if (l && Math.abs(pt.p - l.sum / l.n) <= tol) { l.sum += pt.p; l.n++; l.first = Math.min(l.first, pt.i); }
+                else clusters.push({ sum: pt.p, n: 1, first: pt.i });
+            });
+            const price = cs[cs.length - 1].close;
+            return clusters.filter(c => c.n >= minTouches).map(c => {
+                const level = c.sum / c.n;
+                const type = level <= price ? 'SUPPORT' : 'RESISTANCE';
+                let broken = false;
+                for (let i = c.first + 1; i < cs.length - 1; i++) {
+                    if (type === 'SUPPORT' && cs[i].close < level - tol) { broken = true; break; }
+                    if (type === 'RESISTANCE' && cs[i].close > level + tol) { broken = true; break; }
+                }
+                return { price: level, touches: c.n, type, tol, broken };
+            }).filter(z => !z.broken);
+        }
+
+        // 20-candle liquidity sweep on M5: wick takes the 20-candle high/low, closes back inside, latest candle breaks the sweep candle
+        function m5SweepInfo(m5) {
+            if (m5.length < 30) return null;
+            const prev20 = m5.slice(-22, -2);
             const hh20 = Math.max(...prev20.map(c => c.high));
             const ll20 = Math.min(...prev20.map(c => c.low));
-            const c1 = candles[candles.length - 2];
-            const c0 = candles[candles.length - 1];
+            const c1 = m5[m5.length - 2], c0 = m5[m5.length - 1];
+            return {
+                c0, c1,
+                bull: c1.low <= ll20 && c1.close > ll20 && c0.close > c1.high,
+                bear: c1.high >= hh20 && c1.close < hh20 && c0.close < c1.low,
+                rsi14: calcRSI(m5.map(c => c.close), 14),
+                atr14: calcATR(m5.slice(-20), 14)
+            };
+        }
 
-            const bullSweep = c1.low <= ll20 && c1.close > ll20;
-            const bearSweep = c1.high >= hh20 && c1.close < hh20;
+        function sweepStop(side, sw, m) {
+            return side === 'BUY'
+                ? Math.max(m.vol * 0.3, sw.c0.close - (sw.c1.low - 1.5 * sw.atr14))
+                : Math.max(m.vol * 0.3, (sw.c1.high + 1.5 * sw.atr14) - sw.c0.close);
+        }
 
-            const m5Closes = candles.slice(-20).map(c => c.close);
-            const rsi14 = calcRSI(m5Closes, 14);
-            const atr14 = calcATR(candles.slice(-20), 14) || m.vol * 0.45;
+        function clampStop(dist, m, atr5) {
+            return Math.min(Math.max(dist, m.vol * 0.3), Math.max(m.vol * 0.3, 3 * atr5));
+        }
 
-            if (isBullBias && bullSweep && c0.close > c1.high && rsi14 > 40) {
-                const slDist = Math.max(m.vol * 0.3, c0.close - (c1.low - 1.5 * atr14));
-                return { supported: true, signal: 'BUY', slDist, tpDist: 2.5 * slDist };
-            }
-            if (isBearBias && bearSweep && c0.close < c1.low && rsi14 < 60) {
-                const slDist = Math.max(m.vol * 0.3, (c1.high + 1.5 * atr14) - c0.close);
-                return { supported: true, signal: 'SELL', slDist, tpDist: 2.5 * slDist };
-            }
+        // Volatility Bot: H1 EMA50/200 trend + M5 20-candle liquidity sweep + RSI14 (+ ATR stop). Real H1 and M5 candles.
+        function evaluateVolatilityBot() {
+            const m = MARKETS[app.marketKey], h1 = app.tf.h1, m5 = app.tf.m5;
+            if (h1.length < 210 || m5.length < 30) return { supported: true, signal: null, noData: true };
+            const c = h1.map(x => x.close);
+            const ema50 = calcEMA(c, 50), ema50Prev = calcEMA(c.slice(0, -1), 50), ema200 = calcEMA(c, 200);
+            const h1Close = c[c.length - 1];
+            const bullBias = h1Close > ema50 && ema50 >= ema200 && ema50 >= ema50Prev;
+            const bearBias = h1Close < ema50 && ema50 <= ema200 && ema50 <= ema50Prev;
+            const sw = m5SweepInfo(m5);
+            if (bullBias && sw.bull && sw.rsi14 > 40) { const d = sweepStop('BUY', sw, m); return { supported: true, signal: 'BUY', slDist: d, tpDist: 2.5 * d }; }
+            if (bearBias && sw.bear && sw.rsi14 < 60) { const d = sweepStop('SELL', sw, m); return { supported: true, signal: 'SELL', slDist: d, tpDist: 2.5 * d }; }
             return { supported: true, signal: null };
+        }
+
+        // Institutional SMC: H4 bias (price vs rising/falling EMA20) + 50% equilibrium of the last 20 H4 candles
+        // (BUY only in discount, SELL only in premium) + M5 liquidity sweep.
+        function evaluateSmcGlobal() {
+            const m = MARKETS[app.marketKey], h4 = app.tf.h4, m5 = app.tf.m5;
+            if (h4.length < 30 || m5.length < 30) return { signal: null, noData: true };
+            const c = h4.map(x => x.close);
+            const ema = calcEMA(c, 20), emaPrev = calcEMA(c.slice(0, -1), 20);
+            const bull = c[c.length - 1] > ema && ema >= emaPrev;
+            const bear = c[c.length - 1] < ema && ema <= emaPrev;
+            const rng = h4.slice(-21, -1);
+            const eq = (Math.max(...rng.map(x => x.high)) + Math.min(...rng.map(x => x.low))) / 2;
+            const price = m5[m5.length - 1].close;
+            const sw = m5SweepInfo(m5);
+            if (bull && price < eq && sw.bull) return { signal: 'BUY', slDist: sweepStop('BUY', sw, m) };
+            if (bear && price > eq && sw.bear) return { signal: 'SELL', slDist: sweepStop('SELL', sw, m) };
+            return { signal: null };
+        }
+
+        // HTF Sniper: H1 zones with 3+ touches that no H1 candle has closed through + M5 rejection candle off the zone
+        function evaluateHtfSniper() {
+            const m = MARKETS[app.marketKey], h1 = app.tf.h1, m5 = app.tf.m5;
+            if (h1.length < 60 || m5.length < 30) return { signal: null, noData: true };
+            const zones = htfZones(h1, 3);
+            const c0 = m5[m5.length - 1], c1 = m5[m5.length - 2], atr5 = calcATR(m5.slice(-20), 14);
+            for (const z of zones) {
+                if (z.type === 'SUPPORT' && c1.low <= z.price + z.tol && c1.close > z.price && c1.close > c1.open && c0.close > c1.close)
+                    return { signal: 'BUY', slDist: clampStop(c0.close - (Math.min(c1.low, z.price) - 0.5 * atr5), m, atr5) };
+                if (z.type === 'RESISTANCE' && c1.high >= z.price - z.tol && c1.close < z.price && c1.close < c1.open && c0.close < c1.close)
+                    return { signal: 'SELL', slDist: clampStop((Math.max(c1.high, z.price) + 0.5 * atr5) - c0.close, m, atr5) };
+            }
+            return { signal: null };
+        }
+
+        // The Ultimate Strategy: H1 structure (HH+HL or LH+LL from swing points) + price at an H1 zone with 2+ touches
+        // + spike filter (always on for this strategy)
+        function evaluateUltimate() {
+            const m = MARKETS[app.marketKey], h1 = app.tf.h1, m5 = app.tf.m5;
+            if (h1.length < 60 || m5.length < 30) return { signal: null, noData: true };
+            const sw = fractalSwings(h1, 2);
+            if (sw.highs.length < 2 || sw.lows.length < 2) return { signal: null };
+            const H = sw.highs, L = sw.lows;
+            const bullStruct = H[H.length - 1].p > H[H.length - 2].p && L[L.length - 1].p > L[L.length - 2].p;
+            const bearStruct = H[H.length - 1].p < H[H.length - 2].p && L[L.length - 1].p < L[L.length - 2].p;
+            const zones = htfZones(h1, 2);
+            const price = m5[m5.length - 1].close, atr5 = calcATR(m5.slice(-20), 14), near = avgRange(m5, 20) * 1.5;
+            const slDist = clampStop(1.5 * atr5, m, atr5);
+            if (bullStruct && zones.some(z => z.type === 'SUPPORT' && price - z.price <= near && price >= z.price - z.tol)) return { signal: 'BUY', slDist };
+            if (bearStruct && zones.some(z => z.type === 'RESISTANCE' && z.price - price <= near && price <= z.price + z.tol)) return { signal: 'SELL', slDist };
+            return { signal: null };
+        }
+
+        // Trend Rider: confirmed M5 structure (HH+HL or LH+LL); enter when price breaks the latest swing high / low
+        function evaluateTrendRider() {
+            const m = MARKETS[app.marketKey], m5 = app.tf.m5;
+            if (m5.length < 40) return { signal: null, noData: true };
+            const sw = fractalSwings(m5.slice(-100), 2);
+            if (sw.highs.length < 2 || sw.lows.length < 2) return { signal: null };
+            const H = sw.highs, L = sw.lows, price = m5[m5.length - 1].close, atr5 = calcATR(m5.slice(-20), 14);
+            const lastH = H[H.length - 1].p, lastL = L[L.length - 1].p;
+            const bull = lastH > H[H.length - 2].p && lastL > L[L.length - 2].p;
+            const bear = lastH < H[H.length - 2].p && lastL < L[L.length - 2].p;
+            if (bull && price > lastH) return { signal: 'BUY', slDist: clampStop(price - lastL, m, atr5) };
+            if (bear && price < lastL) return { signal: 'SELL', slDist: clampStop(lastH - price, m, atr5) };
+            return { signal: null };
         }
 
         // --- Volatility 75 Ultimate Quant Signals (EMA20/50 + ATR Squeeze + RSI14) ---
@@ -725,35 +840,177 @@
             return { bias, rsi, atr, squeezeBreak };
         }
 
-        // --- Initialize Synthetic / Market Candles & HTF Favorite Zones ---
+        // --- REAL market data: Deriv public WebSocket (real 1-minute candles + live ticks) ---
+        const DERIV_PUBLIC_WS = 'wss://api.derivws.com/trading/v1/options/ws/public';
+        const CANDLE_SECONDS = 60;
+        let marketFeedSeq = 0;
+        const TF_SECONDS = { m5: 300, h1: 3600, h4: 14400 };
+        const TF_COUNT = { m5: 120, h1: 260, h4: 90 };
+
+        function updateTimeframes(price, epoch) {
+            Object.keys(TF_SECONDS).forEach(k => {
+                const arr = app.tf[k];
+                if (!arr.length) return;
+                const g = TF_SECONDS[k], bucket = Math.floor(epoch / g) * g, last = arr[arr.length - 1];
+                if (bucket === last.time) {
+                    last.close = price;
+                    if (price > last.high) last.high = price;
+                    if (price < last.low) last.low = price;
+                } else if (bucket > last.time) {
+                    arr.push({ time: bucket, open: price, high: price, low: price, close: price });
+                    if (arr.length > TF_COUNT[k] + 40) arr.shift();
+                }
+            });
+        }
+
+        // Real support / resistance: swing highs and lows found in the real candles, merged when close together.
+        // "touches" is the real number of swing points at that level. Levels with fewer than 2 touches are ignored.
+        function computeRealZones(m) {
+            const cs = app.candles;
+            if (!cs || cs.length < 12 || !cs[0].time) return [];
+            const tol = m.vol * 0.35;
+            const swings = [];
+            for (let i = 2; i < cs.length - 2; i++) {
+                const c = cs[i];
+                if (c.high > cs[i - 1].high && c.high > cs[i - 2].high && c.high >= cs[i + 1].high && c.high >= cs[i + 2].high) swings.push({ p: c.high });
+                if (c.low < cs[i - 1].low && c.low < cs[i - 2].low && c.low <= cs[i + 1].low && c.low <= cs[i + 2].low) swings.push({ p: c.low });
+            }
+            const clusters = [];
+            swings.sort((x, y) => x.p - y.p).forEach(sw => {
+                const last = clusters[clusters.length - 1];
+                if (last && Math.abs(sw.p - last.sum / last.n) <= tol) { last.sum += sw.p; last.n++; }
+                else clusters.push({ sum: sw.p, n: 1 });
+            });
+            const price = cs[cs.length - 1].close;
+            return clusters.filter(c => c.n >= 2).map(c => {
+                const lvl = c.sum / c.n;
+                return { price: Number(lvl.toFixed(m.decimals)), touches: c.n, type: lvl <= price ? 'SUPPORT' : 'RESISTANCE' };
+            });
+        }
+
         function initMarketData(marketKey) {
             if (!MARKETS[marketKey]) {
                 app.marketKey = 'R_75';
                 marketKey = 'R_75';
             }
             const m = MARKETS[marketKey];
+            // Flat placeholder line shown ONLY until real history arrives. The bot cannot trade on it.
+            app.dataReady = false;
+            app.tf = { m5: [], h1: [], h4: [] };
+            app.warnedNoTf = false;
             app.candles = [];
-            let price = m.base;
-            const supZone = Number((m.base - m.vol * 1.4).toFixed(m.decimals));
-            const resZone = Number((m.base + m.vol * 1.4).toFixed(m.decimals));
-
-            for (let i = 0; i < 64; i++) {
-                const wave = Math.sin(i * 0.28) * m.vol * 0.55;
-                const noise = (Math.random() - 0.48) * m.vol * 0.65;
-                const open = price;
-                const close = Number((open + wave * 0.25 + noise).toFixed(m.decimals));
-                const high = Number((Math.max(open, close) + Math.random() * m.vol * 0.3).toFixed(m.decimals));
-                const low = Number((Math.min(open, close) - Math.random() * m.vol * 0.3).toFixed(m.decimals));
-                app.candles.push({ index: i, open, high, low, close });
-                price = close;
-            }
-
-            app.favZones = [
-                { price: supZone, touches: 4, type: 'SUPPORT' },
-                { price: resZone, touches: 3, type: 'RESISTANCE' }
-            ];
-
+            for (let i = 0; i < 64; i++) app.candles.push({ index: i, time: 0, open: m.base, high: m.base, low: m.base, close: m.base });
+            app.favZones = [];
             scanStrategiesOnLiveMarket();
+            connectMarketData(marketKey);
+        }
+
+        function feedRequest(ws, obj) {
+            return new Promise((resolve, reject) => {
+                const id = app.reqSeq++;
+                obj.req_id = id;
+                const timer = setTimeout(() => { ws._p.delete(id); reject(new Error('Timed out waiting for market data')); }, 15000);
+                ws._p.set(id, { resolve, reject, timer });
+                ws.send(JSON.stringify(obj));
+            });
+        }
+
+        function decimalsFromCandles(cs) {
+            let d = 0;
+            cs.forEach(c => [c.open, c.high, c.low, c.close].forEach(v => {
+                const frac = String(v).split('.')[1];
+                if (frac && frac.length > d) d = frac.length;
+            }));
+            return Math.min(d, 6);
+        }
+
+        function loadRealHistory(m, hist) {
+            const list = hist && hist.candles;
+            if (!Array.isArray(list) || !list.length) throw new Error('No price history returned for ' + m.symbol);
+            const cs = list.slice(-95).map((c, i) => ({
+                index: i, time: Number(c.epoch), open: Number(c.open), high: Number(c.high), low: Number(c.low), close: Number(c.close)
+            }));
+            app.candles = cs;
+            m.base = cs[cs.length - 1].close;
+            m.decimals = Math.max(decimalsFromCandles(cs), 1);
+            const ranges = cs.slice(-60).map(c => c.high - c.low).filter(x => x > 0);
+            if (ranges.length) m.vol = ranges.reduce((a, b) => a + b, 0) / ranges.length;   // real typical candle range
+            scanStrategiesOnLiveMarket();
+            updateUI();
+            drawChart();
+        }
+
+        async function loadMultipliers(ws, m) {
+            try {
+                const r = await feedRequest(ws, { contracts_for: m.symbol });
+                const root = r && r.contracts_for;
+                const list = root && (Array.isArray(root.available) ? root.available : (Array.isArray(root) ? root : []));
+                const mu = (list || []).find(x => x && x.contract_type === 'MULTUP' && Array.isArray(x.multiplier_range));
+                const dl = document.getElementById('multList');
+                if (mu && mu.multiplier_range.length && dl) {
+                    dl.innerHTML = mu.multiplier_range.map(v => `<option value="${v}">`).join('');
+                    const inp = document.getElementById('multInput');
+                    if (!mu.multiplier_range.map(Number).includes(Number(inp.value))) inp.value = mu.multiplier_range[0];
+                }
+            } catch (e) { /* optional helper: the multiplier box still works if you type a value */ }
+        }
+
+        async function connectMarketData(marketKey) {
+            const seq = ++marketFeedSeq;
+            if (app.dataWs) { try { app.dataWs.onclose = null; app.dataWs.close(); } catch (e) {} app.dataWs = null; }
+            const m = MARKETS[marketKey];
+            setStatus('Connecting to the real ' + m.name + ' market feed...', 'text-amber-300');
+            try {
+                const ws = new WebSocket(DERIV_PUBLIC_WS);
+                ws._p = new Map();
+                app.dataWs = ws;
+                await new Promise((res, rej) => {
+                    const t = setTimeout(() => rej(new Error('Market data connection timed out')), 10000);
+                    ws.onopen = () => { clearTimeout(t); res(); };
+                    ws.onerror = () => { clearTimeout(t); rej(new Error('Market data connection failed')); };
+                });
+                ws.onmessage = (ev) => {
+                    let d; try { d = JSON.parse(ev.data); } catch (e) { return; }
+                    const p = d.req_id != null ? ws._p.get(d.req_id) : null;
+                    if (p) {
+                        ws._p.delete(d.req_id); clearTimeout(p.timer);
+                        return d.error ? p.reject(new Error(d.error.message || d.error.code || 'Market data error')) : p.resolve(d);
+                    }
+                    if (d.error) { setStatus('Market data: ' + (d.error.message || d.error.code), 'text-rose-400'); return; }
+                    if (seq === marketFeedSeq && d.msg_type === 'tick' && d.tick) onRealTick(Number(d.tick.quote), Number(d.tick.epoch));
+                };
+                ws.onclose = () => {
+                    if (seq !== marketFeedSeq) return;
+                    app.dataReady = false;
+                    setStatus('Market feed disconnected. Reconnecting in 3 seconds...', 'text-rose-400');
+                    setTimeout(() => { if (seq === marketFeedSeq) connectMarketData(app.marketKey); }, 3000);
+                };
+                const hist = await feedRequest(ws, { ticks_history: m.symbol, style: 'candles', granularity: CANDLE_SECONDS, count: 95, end: 'latest' });
+                if (seq !== marketFeedSeq) return;
+                loadRealHistory(m, hist);
+                for (const k of Object.keys(TF_SECONDS)) {
+                    try {
+                        const r = await feedRequest(ws, { ticks_history: m.symbol, style: 'candles', granularity: TF_SECONDS[k], count: TF_COUNT[k], end: 'latest' });
+                        if (seq !== marketFeedSeq) return;
+                        app.tf[k] = (r.candles || []).map(c => ({ time: Number(c.epoch), open: Number(c.open), high: Number(c.high), low: Number(c.low), close: Number(c.close) }));
+                    } catch (e) {
+                        app.tf[k] = [];
+                        setStatus('Could not load real ' + k.toUpperCase() + ' history for ' + m.name + ': ' + e.message, 'text-amber-300');
+                    }
+                }
+                scanStrategiesOnLiveMarket();
+                const first = await feedRequest(ws, { ticks: m.symbol, subscribe: 1 });
+                if (seq !== marketFeedSeq) return;
+                app.dataReady = true;
+                if (first && first.tick) onRealTick(Number(first.tick.quote), Number(first.tick.epoch));
+                setStatus('Live ' + m.name + ' feed connected (real Deriv prices).', 'text-emerald-400');
+                loadMultipliers(ws, m);
+            } catch (e) {
+                if (seq === marketFeedSeq) {
+                    app.dataReady = false;
+                    setStatus('Market data error for ' + m.name + ': ' + e.message, 'text-rose-400');
+                }
+            }
         }
 
         // --- Deriv Live Connection (NEW Deriv API: REST accounts -> OTP -> authenticated WebSocket) ---
@@ -851,20 +1108,32 @@
                             app.derivConnected = false;
                             const pill = document.getElementById('connStatusPill');
                             if (pill) { pill.textContent = 'DISCONNECTED'; }
-                            setStatus('Deriv connection closed. Reconnect to place live orders.', 'text-rose-600');
+                            setStatus('Deriv connection closed. Reconnect to place live orders.' + (app.openTrade && app.openTrade.live ? ' A live trade is open: its take-profit and stop-loss stay active at Deriv, so check your Deriv account.' : ''), 'text-rose-600');
                             updateUI();
                         }
                     };
                     ws.onmessage = (event) => {
                         let data;
                         try { data = JSON.parse(event.data); } catch (e) { return; }
+                        if (data.req_id != null && app.pendingReq.has(data.req_id)) {
+                            const pr = app.pendingReq.get(data.req_id);
+                            app.pendingReq.delete(data.req_id);
+                            clearTimeout(pr.timer);
+                            if (data.error) pr.reject(new Error((data.error.code ? data.error.code + ': ' : '') + (data.error.message || 'Deriv error')));
+                            else pr.resolve(data);
+                            return;
+                        }
                         if (data.error) {
                             const m = data.error.message || data.error.code || 'unknown error';
                             setStatus('Deriv: ' + m, 'text-rose-600');
                             return;
                         }
+                        if (data.msg_type === 'proposal_open_contract' && data.proposal_open_contract) {
+                            onLiveContract(data.proposal_open_contract);
+                        }
                         if (data.msg_type === 'balance' && data.balance) {
                             app.derivBalance = Number(data.balance.balance);
+                            if (data.balance.currency) app.derivCurrency = data.balance.currency;
                             updateUI();
                         }
                         if (data.msg_type === 'buy' && data.buy) {
@@ -893,6 +1162,7 @@
                 app.derivLoginId = String(chosen.account_id);
                 app.derivAccountType = isDemo ? 'Demo' : 'Real';
                 app.derivBalance = Number(chosen.balance) || 0;
+                app.derivCurrency = chosen.currency || 'USD';
 
                 const pill = document.getElementById('connStatusPill');
                 pill.textContent = `${app.derivAccountType.toUpperCase()}: ${app.derivLoginId}`;
@@ -920,49 +1190,41 @@
         // --- Live Market Win-Rate Scanner for Every Strategy ---
         function scanStrategiesOnLiveMarket() {
             const m = MARKETS[app.marketKey];
+            app.favZones = computeRealZones(m);
             const recent = app.candles.slice(-40);
             const v75Info = computeV75Signals(app.candles);
+            const h1c = app.tf.h1.map(x => x.close);
             app.htfBias = app.strategyId === 'V75_ULTIMATE'
                 ? v75Info.bias
-                : (recent[recent.length - 1].close >= recent[0].open ? 'BULLISH' : 'BEARISH');
+                : (h1c.length >= 60
+                    ? (h1c[h1c.length - 1] >= calcEMA(h1c, 50) ? 'BULLISH' : 'BEARISH')
+                    : (recent[recent.length - 1].close >= recent[0].open ? 'BULLISH' : 'BEARISH'));
 
-            STRATEGIES.forEach((st, idx) => {
-                let hits = 0;
-                let checks = 0;
-                for (let i = 2; i < recent.length - 2; i++) {
-                    const c = recent[i];
-                    const next = recent[i + 1];
-                    const body = Math.abs(c.close - c.open);
-                    if (body > m.vol * 0.14) {
-                        checks++;
-                        const dirMatch = (c.close > c.open && next.close >= c.close - m.vol * 0.3) ||
-                                         (c.close < c.open && next.close <= c.close + m.vol * 0.3);
-                        if (dirMatch) hits++;
-                    }
-                }
-                const baseRatio = checks > 0 ? (hits / checks) * 100 : 89;
-                const volBotBoost = (st.id === 'VOLATILITY_BOT' && m.isSyntheticVol) ? 3.1 : 0;
-                const v75Boost = (st.id === 'V75_ULTIMATE' && app.marketKey === 'R_75') ? 2.4 : 0;
-                const scalpBoost = st.id.startsWith('SCALP_') ? 6.8 : 0;
-                const bonus = st.id === 'VOLATILITY_BOT' ? 8.6 + volBotBoost : (idx === 1 ? 8.8 + v75Boost : (scalpBoost || (idx === 2 ? 7.4 : (idx === 3 ? 8.2 : 5.5))));
-                st.liveWr = Number(Math.min(98.9, Math.max(82.5, baseRatio * 0.44 + 48 + bonus)).toFixed(1));
+            // Win rate = this bot's own recorded results (simulated + live), never an invented number
+            STRATEGIES.forEach((st) => {
+                const nm = st.name.replace(/^[^\w]+/, '');
+                const rows = app.history.filter(h => h.strategy === nm);
+                st.trades = rows.length;
+                st.liveWr = rows.length ? Number((rows.filter(h => h.isWin).length / rows.length * 100).toFixed(1)) : null;
             });
 
             renderStrategyCards();
         }
+
+        function wrText(st) { return st.liveWr == null ? 'no trades yet' : st.liveWr + '% (' + st.trades + ')'; }
 
         function renderStrategyCards() {
             const list = document.getElementById('strategyCardsList');
             const bottomSel = document.getElementById('bottomStrategySelect');
             if (bottomSel) {
                 bottomSel.innerHTML = STRATEGIES.map(s =>
-                    `<option value="${s.id}" ${s.id === app.strategyId ? 'selected' : ''}>${s.name} (${s.liveWr}%)</option>`
+                    `<option value="${s.id}" ${s.id === app.strategyId ? 'selected' : ''}>${s.name} (${wrText(s)})</option>`
                 ).join('');
             }
             const activeObj = STRATEGIES.find(s => s.id === app.strategyId) || STRATEGIES[0];
             const bottomBadge = document.getElementById('bottomStrategyWinBadge');
             if (bottomBadge && activeObj) {
-                bottomBadge.textContent = `${activeObj.liveWr}% LIVE WIN`;
+                bottomBadge.textContent = `${wrText(activeObj)} REAL WIN RATE`;
             }
             if (!list) return;
             list.innerHTML = STRATEGIES.map(st => {
@@ -980,11 +1242,11 @@
                         </div>
                         <div class="shrink-0 text-right">
                             <span class="inline-block font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-lg ${
-                                st.liveWr >= 93 ? 'bg-emerald-600 text-white' : 'bg-emerald-200 text-emerald-900'
+                                (st.liveWr != null && st.liveWr >= 60) ? 'bg-emerald-600 text-white' : 'bg-emerald-200 text-emerald-900'
                             }">
-                                ${st.liveWr}%
+                                ${wrText(st)}
                             </span>
-                            <div class="text-[9px] font-mono text-emerald-700 mt-0.5">LIVE WIN</div>
+                            <div class="text-[9px] font-mono text-emerald-700 mt-0.5">REAL WIN RATE</div>
                         </div>
                     </button>
                 `;
@@ -999,13 +1261,97 @@
         };
 
         // --- Execution Engine (Open, Monitor TP/SL, Break-Even, Trailing Stop & Streak Tracking) ---
+        // --- Real Deriv order plumbing (new Deriv API: proposal -> buy -> proposal_open_contract) ---
+        function derivRequest(obj, timeoutMs) {
+            return new Promise((resolve, reject) => {
+                if (!app.ws || app.ws.readyState !== WebSocket.OPEN) return reject(new Error('Deriv connection is not open'));
+                const id = app.reqSeq++;
+                obj.req_id = id;
+                const timer = setTimeout(() => { app.pendingReq.delete(id); reject(new Error('Timed out waiting for Deriv')); }, timeoutMs || 15000);
+                app.pendingReq.set(id, { resolve, reject, timer });
+                app.ws.send(JSON.stringify(obj));
+            });
+        }
+
+        async function placeLiveOrder(t, side, m, stake, tpDollar, slDollar, mult) {
+            try {
+                const prop = await derivRequest({
+                    proposal: 1,
+                    amount: stake,
+                    basis: 'stake',
+                    contract_type: side === 'BUY' ? 'MULTUP' : 'MULTDOWN',
+                    currency: app.derivCurrency || 'USD',
+                    multiplier: mult,
+                    underlying_symbol: m.symbol,
+                    limit_order: { take_profit: tpDollar, stop_loss: slDollar }
+                });
+                const p = prop.proposal;
+                if (!p || !p.id) throw new Error('Deriv returned no price proposal.');
+                const ask = Number(p.ask_price);
+                if (!(ask > 0) || ask > stake * 1.02 + 0.01) throw new Error('Ask price ' + p.ask_price + ' is above your stake ' + stake + '; order cancelled.');
+                const buy = await derivRequest({ buy: p.id, price: ask });
+                const b = buy.buy;
+                if (!b || !b.contract_id) throw new Error('Deriv did not confirm the purchase.');
+                t.contractId = b.contract_id;
+                t.orderState = 'open';
+                app.liveTrades[b.contract_id] = t;
+                if (b.buy_price != null) t.stake = Number(b.buy_price);
+                setStatus(`LIVE ${side} ${m.name} bought on ${app.derivLoginId} (contract #${b.contract_id}, cost $${Number(b.buy_price != null ? b.buy_price : stake).toFixed(2)}). TP +$${tpDollar.toFixed(2)} / SL -$${slDollar.toFixed(2)} are set at Deriv.`, 'text-emerald-400');
+                const poc = await derivRequest({ proposal_open_contract: 1, contract_id: b.contract_id, subscribe: 1 });
+                if (poc && poc.proposal_open_contract) onLiveContract(poc.proposal_open_contract);
+            } catch (e) {
+                if (t.orderState === 'sending') {
+                    if (app.openTrade === t) app.openTrade = null;
+                    setStatus('LIVE order failed: ' + e.message, 'text-rose-400');
+                    stopBot();
+                    updateUI();
+                    drawChart();
+                } else {
+                    setStatus('Live trade monitoring problem: ' + e.message + ' - check your Deriv account.', 'text-rose-400');
+                }
+            }
+        }
+
+        function onLiveContract(c) {
+            const t = app.liveTrades[c.contract_id];
+            if (!t) return;
+            if (c.profit != null && !isNaN(Number(c.profit))) t.floatingPnl = Number(c.profit);
+            if (c.is_sold) {
+                delete app.liveTrades[c.contract_id];
+                const pnl = Number(Number(c.profit).toFixed(2));
+                let exit = Number(c.sell_spot != null ? c.sell_spot : c.exit_tick);
+                if (!isFinite(exit)) exit = app.candles[app.candles.length - 1].close;
+                if (!app.openTrade) app.openTrade = t;
+                if (app.openTrade === t) closeOpenTrade(exit, pnl, pnl >= 0);
+            } else {
+                updateUI();
+            }
+        }
+
         function executeOrder(side, modeLabel, dynamicSetup = null) {
             if (app.openTrade) return;
+            const wantLive = document.getElementById('realOrdersToggle').checked;
+            const liveReady = !!(app.derivConnected && app.ws && app.ws.readyState === WebSocket.OPEN);
+            if (!app.dataReady) { setStatus('Waiting for the real market feed before trading...', 'text-amber-300'); return; }
+            if (wantLive && !liveReady) {
+                setStatus('Live Deriv Orders is ON but no Deriv account is connected. Connect in Step 1, or switch it off to simulate.', 'text-rose-400');
+                stopBot();
+                return;
+            }
             const m = MARKETS[app.marketKey];
             const last = app.candles[app.candles.length - 1];
             const stake = Math.max(0.35, Number(document.getElementById('stakeInput').value) || 1.0);
             const tpDollar = Math.max(0.2, Number(document.getElementById('tpDollarInput').value) || 1.0);
             const slDollar = Math.max(0.2, Number(document.getElementById('slDollarInput').value) || 1.0);
+
+            const isLive = wantLive && liveReady;
+            if (isLive) {
+                if (slDollar > stake) {
+                    setStatus('Stop Loss ($) cannot be bigger than the Stake for live orders. Lower the Stop Loss.', 'text-rose-400');
+                    stopBot();
+                    return;
+                }
+            }
 
             if (app.botPotCurrent < stake) {
                 setStatus('Bot Pot too low for stake! Add funds in Step 1.', 'text-rose-400');
@@ -1040,23 +1386,22 @@
                 time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
             };
 
-            if (app.derivConnected && document.getElementById('realOrdersToggle').checked && app.ws && app.ws.readyState === WebSocket.OPEN) {
-                app.ws.send(JSON.stringify({
-                    buy: 1,
-                    price: stake,
-                    parameters: {
-                        amount: stake,
-                        basis: 'stake',
-                        contract_type: side === 'BUY' ? 'CALL' : 'PUT',
-                        currency: 'USD',
-                        duration: 5,
-                        duration_unit: 't',
-                        symbol: m.symbol
-                    }
-                }));
+            if (isLive) {
+                const mult = Math.max(1, Number(document.getElementById('multInput').value) || 100);
+                const t = app.openTrade;
+                t.live = true;
+                t.orderState = 'sending';
+                // chart lines show where Deriv will actually close the trade for your $ take-profit / stop-loss
+                const tpD = entry * tpDollar / (stake * mult);
+                const slD = entry * slDollar / (stake * mult);
+                t.slPriceDist = slD;
+                t.tpPrice = Number((side === 'BUY' ? entry + tpD : entry - tpD).toFixed(m.decimals));
+                t.slPrice = Number((side === 'BUY' ? entry - slD : entry + slD).toFixed(m.decimals));
+                t.initialSlPrice = t.slPrice;
+                placeLiveOrder(t, side, m, stake, tpDollar, slDollar, mult);
             }
 
-            setStatus(`${modeLabel}: ${side} ${m.name} @ ${entry.toFixed(m.decimals)}`, side === 'BUY' ? 'text-emerald-400' : 'text-rose-400');
+            setStatus(`${isLive ? 'LIVE ORDER - ' : ''}${modeLabel}: ${side} ${m.name} @ ${entry.toFixed(m.decimals)}`, side === 'BUY' ? 'text-emerald-400' : 'text-rose-400');
             updateUI();
             drawChart();
         }
@@ -1064,6 +1409,7 @@
         function evaluateOpenTrade(latestPrice) {
             const t = app.openTrade;
             if (!t) return;
+            if (t.live) return;   // live trades are closed by Deriv (take-profit / stop-loss), not by this page
             const m = MARKETS[app.marketKey];
             const slDist = t.slPriceDist || Math.abs(t.entry - t.initialSlPrice) || m.vol * 0.45;
             const tpDist = Math.abs(t.tpPrice - t.entry) || slDist * 2.5;
@@ -1111,7 +1457,7 @@
             if (!t) return;
 
             app.botPotCurrent = Number((app.botPotCurrent + realizedPnl).toFixed(2));
-            app.derivBalance = Number((app.derivBalance + realizedPnl).toFixed(2));
+            if (!t.live && !app.derivConnected) app.derivBalance = Number((app.derivBalance + realizedPnl).toFixed(2));
             app.streakCount = isWin ? app.streakCount + 1 : 0;
 
             app.history.unshift({
@@ -1127,6 +1473,7 @@
 
             app.openTrade = null;
             renderHistoryTable();
+            scanStrategiesOnLiveMarket();
             updateUI();
 
             const goal = Math.max(1, Number(document.getElementById('streakGoalInput').value) || 10);
@@ -1138,34 +1485,46 @@
             }
         }
 
-        // --- Live Tick / Candle Loop ---
-        function onMarketTick() {
+        // --- Live Tick / Candle Loop (driven by REAL Deriv ticks) ---
+        function onRealTick(price, epoch) {
+            if (!isFinite(price)) return;
             const m = MARKETS[app.marketKey];
+            const frac = String(price).split('.')[1];
+            if (frac && frac.length > m.decimals) m.decimals = Math.min(frac.length, 6);
+            const close = Number(price.toFixed(m.decimals));
             const prev = app.candles[app.candles.length - 1];
-            const drift = (app.htfBias === 'BULLISH' ? 1 : -1) * m.vol * 0.06;
-            const delta = drift + (Math.random() - 0.5) * m.vol * 0.72;
-            const close = Number((prev.close + delta).toFixed(m.decimals));
-            const high = Number((Math.max(prev.close, close) + Math.random() * m.vol * 0.25).toFixed(m.decimals));
-            const low = Number((Math.min(prev.close, close) - Math.random() * m.vol * 0.25).toFixed(m.decimals));
+            const bucket = Math.floor((epoch || Date.now() / 1000) / CANDLE_SECONDS) * CANDLE_SECONDS;
 
-            app.candles.push({
-                index: prev.index + 1,
-                open: prev.close,
-                high,
-                low,
-                close
-            });
-            if (app.candles.length > 95) app.candles.shift();
+            let newCandle = false;
+            if (prev.time && bucket === prev.time) {
+                prev.close = close;
+                if (close > prev.high) prev.high = close;
+                if (close < prev.low) prev.low = close;
+            } else {
+                app.candles.push({ index: prev.index + 1, time: bucket, open: close, high: close, low: close, close });
+                if (app.candles.length > 95) app.candles.shift();
+                newCandle = true;
+            }
 
-            if (app.candles.length % 10 === 0) {
+            updateTimeframes(close, epoch || Math.floor(Date.now() / 1000));
+
+            if (newCandle) {
                 scanStrategiesOnLiveMarket();
             }
 
+            // Spike guard (real): pause NEW entries while the current candle is more than 3x the recent average range
+            const rs = app.candles.slice(-31, -1).map(c => c.high - c.low);
+            const avgR = rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : 0;
+            const curR = app.candles[app.candles.length - 1].high - app.candles[app.candles.length - 1].low;
+            const spikeNow = avgR > 0 && curR > 3 * avgR;
+            const spikeBlocked = spikeNow && document.getElementById('marketGuardToggle').checked;
+
             if (app.openTrade) {
                 evaluateOpenTrade(close);
-            } else if (app.isRunning) {
+            } else if (app.isRunning && app.dataReady && !spikeBlocked) {
                 if (app.strategyId === 'VOLATILITY_BOT') {
-                    const vb = evaluateVolatilityBot(app.candles);
+                    const vb = evaluateVolatilityBot();
+                    if (vb.noData && !app.warnedNoTf) { app.warnedNoTf = true; setStatus('Volatility Bot needs 210+ real H1 candles from Deriv, which are not available for this market.', 'text-amber-300'); }
                     if (vb.signal) {
                         executeOrder(vb.signal, 'VOLATILITY BOT', vb);
                     }
@@ -1175,6 +1534,15 @@
                                        (v75.bias === 'BEARISH' && v75.rsi >= 28 && v75.rsi <= 52);
                     if (v75.squeezeBreak && rsiAligned) {
                         executeOrder(v75.bias === 'BULLISH' ? 'BUY' : 'SELL', 'V75 ULTIMATE');
+                    }
+                } else if (['SMC_GLOBAL', 'HTF_SNIPER', 'ULTIMATE', 'TREND_RIDER'].includes(app.strategyId)) {
+                    const fn = { SMC_GLOBAL: evaluateSmcGlobal, HTF_SNIPER: evaluateHtfSniper, ULTIMATE: evaluateUltimate, TREND_RIDER: evaluateTrendRider }[app.strategyId];
+                    const label = { SMC_GLOBAL: 'SMC CONFLUENCE', HTF_SNIPER: 'HTF SNIPER', ULTIMATE: 'ULTIMATE', TREND_RIDER: 'TREND RIDER' }[app.strategyId];
+                    const r = fn();
+                    if (r.noData) {
+                        if (!app.warnedNoTf) { app.warnedNoTf = true; setStatus('This strategy needs real higher-timeframe history from Deriv, which is not available for this market.', 'text-amber-300'); }
+                    } else if (r.signal && !(app.strategyId === 'ULTIMATE' && spikeNow)) {
+                        executeOrder(r.signal, label, r);
                     }
                 } else if (app.strategyId === 'SCALP_1M_EMA_CROSS') {
                     const closes = app.candles.slice(-25).map(c => c.close);
@@ -1198,7 +1566,7 @@
                     if (close <= mean - 1.65 * std) executeOrder('BUY', 'BB SNAP SCALP');
                     else if (close >= mean + 1.65 * std) executeOrder('SELL', 'BB SNAP SCALP');
                 } else {
-                    const nearZone = app.favZones.some(z => Math.abs(close - z.price) < m.vol * 1.35) || Math.random() < 0.28;
+                    const nearZone = app.favZones.some(z => Math.abs(close - z.price) < m.vol * 1.35);
                     if (nearZone) {
                         const side = app.htfBias === 'BULLISH' ? 'BUY' : 'SELL';
                         executeOrder(side, 'AI AUTO');
@@ -1503,7 +1871,24 @@
                 setStatus(`Bot Pot funded with $${amt.toFixed(2)}. Ready to trade!`, 'text-emerald-400');
             });
 
+            document.getElementById('realOrdersToggle').addEventListener('change', (e) => {
+                if (!e.target.checked) return;
+                if (!app.derivConnected) {
+                    e.target.checked = false;
+                    setStatus('Connect your Deriv account first (Step 1), then switch Live Deriv Orders on.', 'text-rose-400');
+                    return;
+                }
+                if (app.derivAccountType === 'Real' && !confirm('REAL ACCOUNT ' + app.derivLoginId + ': this will place real-money orders. Continue?')) {
+                    e.target.checked = false;
+                }
+            });
+
             document.getElementById('marketSelect').addEventListener('change', (e) => {
+                if (app.openTrade && app.openTrade.live) {
+                    e.target.value = app.marketKey;
+                    setStatus('A live trade is open. Wait for it to close before switching markets.', 'text-rose-400');
+                    return;
+                }
                 app.marketKey = e.target.value;
                 app.openTrade = null;
                 app.customLines = [];
@@ -1641,7 +2026,6 @@
             bindAllEvents();
             updateUI();
             resizeCanvas();
-            setInterval(onMarketTick, 900);
         };
     </script>
 </body>
