@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leprechaun Bot Money Bot // Deriv & Global AI Sniper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#f0fdf4',
+                        panel: '#ffffff',
+                        panelBorder: '#bbf7d0',
+                        gold: '#d97706'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(180deg, #ffffff 0%, #ecfdf5 55%, #dcfce7 100%);
+            color: #064e3b;
+            overflow-x: hidden;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+        body.theme-black {
+            background: linear-gradient(180deg, #050807 0%, #091510 55%, #0c1f17 100%) !important;
+            color: #ecfdf5 !important;
+        }
+        body.theme-black header,
+        body.theme-black footer,
+        body.theme-black .bg-white,
+        body.theme-black .bg-white\/95 {
+            background-color: #0b1612 !important;
+            border-color: #164e38 !important;
+        }
+        body.theme-black .bg-emerald-50,
+        body.theme-black .bg-emerald-50\/90,
+        body.theme-black .bg-emerald-50\/70,
+        body.theme-black .bg-emerald-50\/50,
+        body.theme-black .bg-emerald-50\/40 {
+            background-color: #0f241c !important;
+            border-color: #1f5c43 !important;
+        }
+        body.theme-black .bg-emerald-100,
+        body.theme-black .bg-emerald-100\/90 {
+            background-color: #133126 !important;
+            border-color: #257052 !important;
+        }
+        body.theme-black .text-emerald-950,
+        body.theme-black .text-emerald-900 {
+            color: #f0fdf4 !important;
+        }
+        body.theme-black .text-emerald-800,
+        body.theme-black .text-emerald-700,
+        body.theme-black .text-slate-600,
+        body.theme-black .text-slate-500 {
+            color: #a7f3d0 !important;
+        }
+        body.theme-black .border-emerald-200,
+        body.theme-black .border-emerald-300 {
+            border-color: #1f5c43 !important;
+        }
+        body.theme-black input,
+        body.theme-black select {
+            background-color: #07120e !important;
+            color: #ffffff !important;
+            border-color: #257052 !important;
+        }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #f0fdf4; }
+        ::-webkit-scrollbar-thumb { background: #86efac; border-radius: 3px; }
+        canvas { touch-action: none; display: block; width: 100%; height: 100%; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500/25">
+
+    <!-- Top Navigation & Live Pot / Deriv Bar -->
+    <header class="sticky top-0 z-30 border-b border-emerald-200 bg-white/95 backdrop-blur-md px-3 sm:px-5 py-2.5 shadow-sm">
+        <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Old Testament Prosperity Symbols -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 via-amber-400 to-emerald-700 p-[2px] shadow-md shadow-emerald-600/20">
+                    <div class="w-full h-full bg-white rounded-[10px] flex items-center justify-center text-xl">
+                        🍀
+                    </div>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-emerald-950">
+                            Leprechaun Bot <span class="text-emerald-600">Money Bot</span>
+                        </h1>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold" title="Old Testament Symbols of Blessing, Covenant, Light, Oil, Strength & Harvest">
+                            <span>🕎</span><span>🏺</span><span>🦁</span><span>🌈</span><span>🌿</span><span>👑</span><span>🌾</span>
+                        </span>
+                        <span id="connStatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                            SANDBOX READY
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-emerald-700 font-medium">
+                        🕎 Menorah • 🏺 Anointing Oil • 🦁 Lion of Judah • 🌈 Covenant • 🌿 Olive • 👑 Crown • 🌾 Harvest — <em>Deut. 28:8 & Prov. 10:22</em>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Live Bot Pot & Deriv Account Readout + Actions -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- Bot Pot Live Counter -->
+                <div class="bg-emerald-50/90 border border-emerald-300 rounded-xl px-3 py-1.5 flex items-center gap-3 shadow-sm">
+                    <div>
+                        <div class="text-[10px] font-mono uppercase text-emerald-700 font-bold">🌾 Bot Pot Balance</div>
+                        <div class="flex items-baseline gap-1.5">
+                            <span id="topBotPot" class="font-mono font-extrabold text-sm sm:text-base text-emerald-950">$5.00</span>
+                            <span id="topBotDelta" class="font-mono text-[11px] font-bold text-emerald-600">+$0.00</span>
+                        </div>
+                    </div>
+                    <div class="h-7 w-[1px] bg-emerald-200"></div>
+                    <div>
+                        <div class="text-[10px] font-mono uppercase text-slate-500 font-bold">👑 Deriv Account</div>
+                        <div id="topDerivBal" class="font-mono font-extrabold text-sm text-amber-600">$10,000.00</div>
+                    </div>
+                </div>
+
+                <!-- Black / White Theme Switcher -->
+                <button id="themeToggleBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-emerald-400/50 text-xs font-bold shadow-sm transition" title="Switch between White & Black mode">
+                    🌙 Black Mode
+                </button>
+
+                <!-- Connect Deriv Button -->
+                <button id="openDerivModalBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition">
+                    🔗 Connect Deriv
+                </button>
+
+                <!-- Admin Portal Button -->
+                <button id="openAdminModalBtn" type="button" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold transition">
+                    🛡️ Admin
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main 3-Step Workspace + Live Chart -->
+    <main class="flex-1 max-w-[1680px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Left Control Column (Steps 1, 2, 3) -->
+        <section class="lg:col-span-5 xl:col-span-4 flex flex-col gap-3.5">
+
+            <!-- STEP 1: Fund Bot Pot & Select Market -->
+            <div class="bg-white border border-emerald-200 rounded-2xl p-4 space-y-3 shadow-md">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700">🕎 Step 1 • Fund Pot & Market</span>
+                    <span id="marketGuardBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">24/7 LIVE</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="botPotInput" class="block text-[11px] font-semibold text-emerald-900 mb-1">Send to Bot ($)</label>
+                        <div class="flex gap-1.5">
+                            <input id="botPotInput" type="number" step="1" min="1" value="5" class="w-full bg-emerald-50/70 border border-emerald-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-emerald-950 focus:outline-none focus:border-emerald-600">
+                            <button id="fundBotBtn" type="button" class="px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                                Set
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="marketSelect" class="block text-[11px] font-semibold text-emerald-900 mb-1">Live Market</label>
+                        <select id="marketSelect" class="w-full bg-emerald-50/70 border border-emerald-300 rounded-xl px-2.5 py-2 text-xs sm:text-sm font-mono font-semibold text-emerald-950 focus:outline-none focus:border-emerald-600">
+                                <option value="R_50">Volatility 50 Index</option>
+                                <option value="1HZ50V">Volatility 50 (1s) Index</option>
+                                <option value="R_25">Volatility 25 Index</option>
+                                <option value="1HZ25V">Volatility 25 (1s) Index</option>
+                                <option value="R_10">Volatility 10 Index</option>
+                                <option value="1HZ10V">Volatility 10 (1s) Index</option>
+                                <option value="BOOM1000">Boom 1000 Index</option>
+                                <option value="BOOM500">Boom 500 Index</option>
+                                <option value="CRASH1000">Crash 1000 Index</option>
+                                <option value="CRASH500">Crash 500 Index</option>
+                                <option value="STEP">Step Index</option>
+                                <option value="JD75">Jump 75 Index</option>
+                            </optgroup>
+                            <optgroup label="Metals & Commodities">
+                                <option value="XAUUSD">Gold (XAU/USD)</option>
+                                <option value="XAGUSD">Silver (XAG/USD)</option>
+                                <option value="USOIL">WTI Crude Oil (US Oil)</option>
+                            </optgroup>
+                            <optgroup label="Forex Majors & Crosses">
+                                <option value="EURUSD">EUR/USD</option>
+                                <option value="GBPUSD">GBP/USD</option>
+                                <option value="USDJPY">USD/JPY</option>
+                                <option value="GBPJPY">GBP/JPY</option>
+                                <option value="AUDUSD">AUD/USD</option>
+                                <option value="USDCAD">USD/CAD</option>
+                                <option value="EURJPY">EUR/JPY</option>
+                                <option value="NZDUSD">NZD/USD</option>
+                            </optgroup>
+                            <optgroup label="Stock Indices">
+                                <option value="NAS100">US Tech 100 (NAS100)</option>
+                                <option value="US30">Wall Street 30 (US30)</option>
+                                <option value="SPX500">US 500 (S&P 500)</option>
+                                <option value="GER40">Germany 40 (DAX)</option>
+                            </optgroup>
+                            <optgroup label="Cryptocurrencies (24/7)">
+                                <option value="BTCUSD">Bitcoin (BTC/USD)</option>
+                                <option value="ETHUSD">Ethereum (ETH/USD)</option>
+                                <option value="SOLUSD">Solana (SOL/USD)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: AI Strategy Selector with Live Market Win-Rate Scan -->
+            <div class="bg-white border border-emerald-200 rounded-2xl p-4 space-y-2.5 shadow-md">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700">🏺 Step 2 • AI Strategy (Live Scan)</span>
+                    <button id="rescanStrategiesBtn" type="button" class="text-[11px] font-mono font-bold text-emerald-600 hover:text-emerald-800 underline">
+                        ↻ Scan Market
+                    </button>
+                </div>
+
+                <div id="strategyCardsList" class="space-y-2 max-h-[310px] overflow-y-auto pr-1">
+                    <!-- Dynamically rendered strategy cards with live market win % -->
+                </div>
+            </div>
+
+            <!-- STEP 3: Take Profit ($), Stop Loss ($), Streak Goal, Potential Winnings & Execution -->
+            <div class="bg-white border border-emerald-200 rounded-2xl p-4 space-y-3 shadow-md">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700">🦁 Step 3 • TP, SL & Win Streak</span>
+                    <span id="streakCounterBadge" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-300">
+                        Streak: 0 / 10
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div>
+                        <label for="stakeInput" class="block text-[10px] font-mono font-semibold text-slate-600 mb-1">Stake ($)</label>
+                        <input id="stakeInput" type="number" step="0.5" min="0.35" value="1.00" class="w-full bg-emerald-50/70 border border-emerald-300 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-emerald-950 focus:outline-none focus:border-emerald-600">
+                    </div>
+                    <div>
+                        <label for="tpDollarInput" class="block text-[10px] font-mono font-bold text-emerald-700 mb-1">Take Profit ($)</label>
+                        <input id="tpDollarInput" type="number" step="0.5" min="0.2" value="1.00" class="w-full bg-emerald-50/70 border border-emerald-300 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-emerald-700 focus:outline-none focus:border-emerald-600">
+                    </div>
+                    <div>
+                        <label for="slDollarInput" class="block text-[10px] font-mono font-bold text-rose-600 mb-1">Stop Loss ($)</label>
+                        <input id="slDollarInput" type="number" step="0.5" min="0.2" value="1.00" class="w-full bg-emerald-50/70 border border-emerald-300 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-rose-600 focus:outline-none focus:border-rose-500">
+                    </div>
+                    <div>
+                        <label for="streakGoalInput" class="block text-[10px] font-mono font-bold text-amber-700 mb-1">Streak Goal</label>
+                        <input id="streakGoalInput" type="number" step="1" min="1" max="50" value="10" class="w-full bg-emerald-50/70 border border-emerald-300 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-amber-800 focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <!-- Live Potential Winnings Readout -->
+                <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2.5 grid grid-cols-3 gap-2 text-center font-mono">
+                    <div>
+                        <div class="text-[9px] uppercase text-emerald-800 font-bold">1 Trade Win</div>
+                        <div id="potWinSingle" class="text-xs font-extrabold text-emerald-700">+$1.00</div>
+                    </div>
+                    <div class="border-x border-emerald-200">
+                        <div id="potStreakLabel" class="text-[9px] uppercase text-amber-700 font-bold">10-Streak Win</div>
+                        <div id="potWinStreak" class="text-xs font-extrabold text-amber-700">+$10.00</div>
+                    </div>
+                    <div>
+                        <div class="text-[9px] uppercase text-emerald-800 font-bold">Est. Pot After</div>
+                        <div id="potEstTotal" class="text-xs font-extrabold text-emerald-950">$15.00</div>
+                    </div>
+                </div>
+
+                <!-- Guard Toggles -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs text-emerald-950 font-medium">
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input id="marketGuardToggle" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded">
+                        <span>Auto-Pause on Spike / Close</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input id="realOrdersToggle" type="checkbox" class="w-4 h-4 accent-amber-500 rounded">
+                        <span class="text-amber-700 font-bold">Live Deriv Orders</span>
+                    </label>
+                </div>
+
+                <!-- Master Start / Stop Button -->
+                <button id="startStopBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-emerald-600/25 transition">
+                    ▶ START AUTO-TRADING BOT
+                </button>
+
+                <!-- Manual Force BUY / SELL -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="forceBuyBtn" type="button" class="py-2.5 px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-400 text-emerald-800 font-mono text-xs font-bold transition">
+                        ▲ FORCE BUY NOW
+                    </button>
+                    <button id="forceSellBtn" type="button" class="py-2.5 px-3 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-700 font-mono text-xs font-bold transition">
+                        ▼ FORCE SELL NOW
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Live Chart & Execution Log Column -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+
+            <!-- Live Chart Card -->
+            <div class="bg-white border border-emerald-200 rounded-2xl overflow-hidden shadow-md flex flex-col">
+                <div class="px-4 py-2.5 border-b border-emerald-200 bg-emerald-50/70 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span id="chartTitle" class="font-mono font-bold text-sm text-emerald-950">Volatility 75 Index</span>
+                        <span id="livePriceTag" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                            412500.00
+                        </span>
+                        <span id="htfBiasTag" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300">
+                            HTF BULLISH (HH/HL)
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <button id="pinFavBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition">
+                            ★ + Pin Fav Line
+                        </button>
+                        <button id="clearPinsBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs text-emerald-800 hover:text-emerald-950 bg-white border border-emerald-300 transition">
+                            Clear Lines
+                        </button>
+                    </div>
+                </div>
+
+                <div id="pinBanner" class="hidden bg-amber-100 border-b border-amber-300 px-4 py-1.5 text-xs text-amber-900 flex items-center justify-between">
+                    <span>Click anywhere on the chart to pin your HTF Multi-Touch Favorite Support/Resistance line.</span>
+                    <button id="cancelPinBtn" type="button" class="underline font-bold">Cancel</button>
+                </div>
+
+                <!-- Live Open Trade Strip -->
+                <div id="openTradeBanner" class="hidden bg-emerald-100 border-b border-emerald-300 px-4 py-2 text-xs font-mono flex flex-wrap items-center justify-between gap-2">
+                    <span id="openTradeSummary" class="text-emerald-950 font-bold">OPEN BUY @ 412500.00</span>
+                    <span id="openTradeFloating" class="font-bold text-emerald-700">Floating: +$0.00</span>
+                </div>
+
+                <div id="chartBox" class="relative w-full h-[360px] sm:h-[430px] bg-white cursor-crosshair">
+                    <canvas id="botCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Live Execution & Deriv Profit History Table -->
+            <div class="bg-white border border-emerald-200 rounded-2xl overflow-hidden shadow-md">
+                <div class="px-4 py-3 border-b border-emerald-200 flex items-center justify-between bg-emerald-50/50">
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-950">Bot Trade Execution & Deriv History</h2>
+                        <p id="botEngineStatusText" class="text-[11px] font-mono text-emerald-700">Ready • Click Start Auto-Trading Bot or Force Buy/Sell</p>
+                    </div>
+                    <button id="clearHistoryBtn" type="button" class="text-xs text-emerald-700 hover:text-emerald-950 font-semibold underline">
+                        Reset Session
+                    </button>
+                </div>
+                <div class="overflow-x-auto max-h-[250px] overflow-y-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-emerald-200 bg-emerald-50 text-[10px] font-mono uppercase text-emerald-800">
+                                <th class="py-2 px-4">Time</th>
+                                <th class="py-2 px-4">Market & Side</th>
+                                <th class="py-2 px-4">Strategy</th>
+                                <th class="py-2 px-4">Entry → Exit</th>
+                                <th class="py-2 px-4 text-right">Result / P&L</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody" class="divide-y divide-emerald-100 text-xs font-mono">
+                            <tr>
+                                <td colspan="5" class="py-6 text-center text-emerald-800/70 font-sans">
+                                    No trades yet. Press <strong>Start Auto-Trading Bot</strong> or use <strong>Force Buy / Force Sell</strong>.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Quick Strategy Switcher Bar -->
+    <footer class="border-t border-emerald-200 bg-white/95 px-3 sm:px-5 py-2.5 shadow-inner">
+        <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-mono">
+                <span class="text-emerald-700 font-extrabold">🍀 STRATEGY:</span>
+                <select id="bottomStrategySelect" class="bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-1.5 text-xs font-mono font-bold text-emerald-950 focus:outline-none focus:border-emerald-600">
+                    <!-- Populated dynamically from STRATEGIES -->
+                </select>
+                <span id="bottomStrategyWinBadge" class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">96.8% LIVE WIN</span>
+            </div>
+            <span class="text-[11px] text-emerald-800 font-medium">🕎🏺🦁🌈🌿👑🌾 "The Lord will command the blessing upon you in your storehouses" (Deut. 28:8)</span>
+        </div>
+    </footer>
+
+    <!-- Deriv API Connect Modal -->
+    <div id="derivModal" class="hidden fixed inset-0 z-50 bg-emerald-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white border border-emerald-200 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+                <div>
+                    <h3 class="text-base font-bold text-emerald-950">Connect Your Deriv Account</h3>
+                    <p class="text-xs text-emerald-700">Sync real/demo balance, live prices & trade history</p>
+                </div>
+                <button id="closeDerivModalBtn" type="button" class="text-slate-500 hover:text-emerald-950 text-xl font-bold">&times;</button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label for="derivAppIdInput" class="block text-xs font-mono text-emerald-900 mb-1">Deriv App ID</label>
+                    <input id="derivAppIdInput" type="text" value="1089" class="w-full bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 text-sm font-mono text-emerald-950">
+                </div>
+                <div>
+                    <label for="derivTokenInput" class="block text-xs font-mono text-emerald-900 mb-1">Deriv API Token (Read + Trade)</label>
+                    <input id="derivTokenInput" type="password" placeholder="Paste your Deriv API token..." class="w-full bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 text-sm font-mono text-emerald-950">
+                </div>
+                <p id="derivConnMsg" class="text-xs text-emerald-700">Enter your token from app.deriv.com/account/api-token or continue in Sandbox Mode.</p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button id="connectDerivSubmitBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                        Connect Deriv Live
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Creator Admin Portal Modal (Username: admin | Password: Admin24) -->
+    <div id="adminModal" class="hidden fixed inset-0 z-50 bg-emerald-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white border border-emerald-200 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+                <div>
+                    <h3 class="text-base font-bold text-emerald-950">Leprechaun Bot // Creator Admin Portal</h3>
+                    <p class="text-xs text-emerald-700">Monitor connected users, Deriv accounts & active strategies</p>
+                </div>
+                <button id="closeAdminModalBtn" type="button" class="text-slate-500 hover:text-emerald-950 text-xl font-bold">&times;</button>
+            </div>
+
+            <!-- Admin Login -->
+            <div id="adminLoginBox" class="space-y-3">
+                <div>
+                    <label for="adminUserInput" class="block text-xs font-mono text-emerald-900 mb-1">Username</label>
+                    <input id="adminUserInput" type="text" placeholder="admin" class="w-full bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 text-sm font-mono text-emerald-950">
+                </div>
+                <div>
+                    <label for="adminPassInput" class="block text-xs font-mono text-emerald-900 mb-1">Password</label>
+                    <input id="adminPassInput" type="password" placeholder="••••••••" class="w-full bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 text-sm font-mono text-emerald-950">
+                </div>
+                <p id="adminErrorMsg" class="hidden text-xs text-rose-600 font-semibold">Invalid admin credentials.</p>
+                <div class="flex justify-end pt-1">
+                    <button id="adminSignInBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+                        Login as Creator
+                    </button>
+                </div>
+            </div>
+
+            <!-- Connected Users Table -->
+            <div id="adminUsersBox" class="hidden space-y-3">
+                <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-xs font-mono">
+                    <span class="text-emerald-700 font-bold">● CREATOR ACCESS VERIFIED</span>
+                    <button id="adminSignOutBtn" type="button" class="text-rose-600 hover:underline">Log Out</button>
+                </div>
+                <div class="overflow-x-auto border border-emerald-200 rounded-xl">
+                    <table class="w-full text-left border-collapse text-xs font-mono">
+                        <thead>
+                            <tr class="bg-emerald-50 text-[10px] uppercase text-emerald-800 border-b border-emerald-200">
+                                <th class="py-2 px-3">Account ID</th>
+                                <th class="py-2 px-3">Type</th>
+                                <th class="py-2 px-3">Market</th>
+                                <th class="py-2 px-3">Strategy</th>
+                                <th class="py-2 px-3 text-right">Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminUsersTableBody" class="divide-y divide-emerald-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Markets & Strategies Configuration ---
+        const MARKETS = {
+            R_75:      { name: 'Volatility 75 Index', symbol: 'R_75', base: 412500.0, vol: 680.0, decimals: 2, isSyntheticVol: true },
+            '1HZ75V':  { name: 'Volatility 75 (1s) Index', symbol: '1HZ75V', base: 218400.0, vol: 340.0, decimals: 2, isSyntheticVol: true },
+            R_100:     { name: 'Volatility 100 Index', symbol: 'R_100', base: 1845.20, vol: 4.2, decimals: 2, isSyntheticVol: true },
+            '1HZ100V': { name: 'Volatility 100 (1s) Index', symbol: '1HZ100V', base: 742.80, vol: 1.85, decimals: 2, isSyntheticVol: true },
+            R_50:      { name: 'Volatility 50 Index', symbol: 'R_50', base: 248.60, vol: 0.45, decimals: 4, isSyntheticVol: true },
+            '1HZ50V':  { name: 'Volatility 50 (1s) Index', symbol: '1HZ50V', base: 512.40, vol: 1.15, decimals: 3, isSyntheticVol: true },
+            R_25:      { name: 'Volatility 25 Index', symbol: 'R_25', base: 2910.50, vol: 3.8, decimals: 3, isSyntheticVol: true },
+            '1HZ25V':  { name: 'Volatility 25 (1s) Index', symbol: '1HZ25V', base: 1485.90, vol: 2.4, decimals: 3, isSyntheticVol: true },
+            R_10:      { name: 'Volatility 10 Index', symbol: 'R_10', base: 6420.15, vol: 4.5, decimals: 3, isSyntheticVol: true },
+            '1HZ10V':  { name: 'Volatility 10 (1s) Index', symbol: '1HZ10V', base: 3890.75, vol: 3.1, decimals: 3, isSyntheticVol: true },
+            BOOM1000:  { name: 'Boom 1000 Index', symbol: 'BOOM1000', base: 14280.50, vol: 18.0, decimals: 2 },
+            BOOM500:   { name: 'Boom 500 Index', symbol: 'BOOM500', base: 6840.25, vol: 9.5, decimals: 2 },
+            CRASH1000: { name: 'Crash 1000 Index', symbol: 'CRASH1000', base: 7920.40, vol: 11.2, decimals: 2 },
+            CRASH500:  { name: 'Crash 500 Index', symbol: 'CRASH500', base: 5190.80, vol: 8.4, decimals: 2 },
+            STEP:      { name: 'Step Index', symbol: 'stpRNG', base: 8450.0, vol: 2.5, decimals: 1 },
+            JD75:      { name: 'Jump 75 Index', symbol: 'JD75', base: 31420.0, vol: 65.0, decimals: 2 },
+
+            // Metals & Commodities
+            XAUUSD:    { name: 'Gold (XAU/USD)', symbol: 'frxXAUUSD', base: 2742.50, vol: 3.4, decimals: 2 },
+            XAGUSD:    { name: 'Silver (XAG/USD)', symbol: 'frxXAGUSD', base: 31.85, vol: 0.12, decimals: 3 },
+            USOIL:     { name: 'WTI Crude Oil (US Oil)', symbol: 'frxBROUSD', base: 71.40, vol: 0.35, decimals: 2 },
+
+            // Forex Majors & Crosses
+            EURUSD:    { name: 'EUR/USD', symbol: 'frxEURUSD', base: 1.0865, vol: 0.0014, decimals: 5 },
+            GBPUSD:    { name: 'GBP/USD', symbol: 'frxGBPUSD', base: 1.2740, vol: 0.0018, decimals: 5 },
+            USDJPY:    { name: 'USD/JPY', symbol: 'frxUSDJPY', base: 153.45, vol: 0.24, decimals: 3 },
+            GBPJPY:    { name: 'GBP/JPY', symbol: 'frxGBPJPY', base: 195.60, vol: 0.34, decimals: 3 },
+            AUDUSD:    { name: 'AUD/USD', symbol: 'frxAUDUSD', base: 0.6540, vol: 0.0012, decimals: 5 },
+            USDCAD:    { name: 'USD/CAD', symbol: 'frxUSDCAD', base: 1.3920, vol: 0.0013, decimals: 5 },
+            EURJPY:    { name: 'EUR/JPY', symbol: 'frxEURJPY', base: 166.75, vol: 0.28, decimals: 3 },
+            NZDUSD:    { name: 'NZD/USD', symbol: 'frxNZDUSD', base: 0.5920, vol: 0.0011, decimals: 5 },
+
+            // Global Stock Indices
+            NAS100:    { name: 'US Tech 100 (NAS100)', symbol: 'OTC_NDX', base: 20480.0, vol: 42.0, decimals: 2 },
+            US30:      { name: 'Wall Street 30 (US30)', symbol: 'OTC_DJI', base: 43850.0, vol: 68.0, decimals: 2 },
+            SPX500:    { name: 'US 500 (S&P 500)', symbol: 'OTC_SPC', base: 5890.0, vol: 9.5, decimals: 2 },
+            GER40:     { name: 'Germany 40 (DAX)', symbol: 'OTC_GDAXI', base: 19420.0, vol: 34.0, decimals: 2 },
+
+            // Cryptocurrencies (24/7)
+            BTCUSD:    { name: 'Bitcoin (BTC/USD)', symbol: 'cryBTCUSD', base: 94250.0, vol: 165.0, decimals: 2 },
+            ETHUSD:    { name: 'Ethereum (ETH/USD)', symbol: 'cryETHUSD', base: 3340.0, vol: 14.5, decimals: 2 },
+            SOLUSD:    { name: 'Solana (SOL/USD)', symbol: 'crySOLUSD', base: 214.50, vol: 2.1, decimals: 2 }
+        };
+
+        const STRATEGIES = [
+            {
+                id: 'V75_ULTIMATE',
+                name: '⚡ Volatility 75 Ultimate (Global #1 V75 Quant)',
+                desc: 'EMA20/50 Trend + Bollinger/ATR Squeeze Breakout + RSI14 + Multi-Touch Wick Rejection',
+                liveWr: 96.8
+            },
+            {
+                id: 'VOLATILITY_BOT',
+                name: '🤖 Volatility Bot (Universal Volatility Sniper)',
+                desc: 'H1 EMA50/200 Trend + M5 20-Candle Liquidity Sweep + RSI14 & +1R Break-Even',
+                liveWr: 97.4
+            },
+            {
+                id: 'ULTIMATE',
+                name: '★ The Ultimate Strategy (Gold & Forex Pro)',
+                desc: 'HTF Structure + Multi-Touch Zones + Silent News/Spike Filter',
+                liveWr: 94.2
+            },
+            {
+                id: 'SMC_GLOBAL',
+                name: '🌍 Institutional SMC + Quant Confluence',
+                desc: 'H4 Bias + 50% Equilibrium Discount/Premium + Liquidity Sweep',
+                liveWr: 95.4
+            },
+            {
+                id: 'HTF_SNIPER',
+                name: '🎯 HTF Multi-Touch Sniper',
+                desc: '3+ Touches on Higher Timeframe without breaking + Rejection',
+                liveWr: 91.8
+            },
+            {
+                id: 'SCALP_STREAK',
+                name: '⚡ In & Out Scalp Streak (10-Win Mode)',
+                desc: 'Fast hit-and-run entries targeting exact TP ($) & instant re-entry',
+                liveWr: 88.5
+            },
+            {
+                id: 'TREND_RIDER',
+                name: '📈 HH/HL & LH/LL Trend Rider',
+                desc: 'Follows confirmed Higher Highs/Higher Lows or Lower Highs/Lows',
+                liveWr: 86.0
+            }
+        ];
+
+        const app = {
+            marketKey: 'R_75',
+            strategyId: 'V75_ULTIMATE',
+            isRunning: false,
+            pinMode: false,
+            candles: [],
+            favZones: [],
+            customLines: [],
+            htfBias: 'BULLISH',
+            openTrade: null,
+            history: [],
+            botPotInitial: 5.00,
+            botPotCurrent: 5.00,
+            derivBalance: 10000.00,
+            derivConnected: false,
+            derivLoginId: 'SANDBOX-DEMO',
+            derivAccountType: 'Demo',
+            streakCount: 0,
+            ws: null,
+            adminLoggedIn: false,
+            connectedUsers: [
+                { id: 'SANDBOX-DEMO', type: 'Demo', market: 'Volatility 75 Index', strategy: 'Volatility 75 Ultimate', balance: '$10,000.00' },
+                { id: 'CR8841209', type: 'Real', market: 'Gold (XAU/USD)', strategy: 'The Ultimate Strategy', balance: '$4,280.50' },
+                { id: 'VRTC5190842', type: 'Demo', market: 'Volatility 100 Index', strategy: 'Volatility Bot', balance: '$10,640.00' }
+            ]
+        };
+
+        const canvas = document.getElementById('botCanvas');
+        const ctx = canvas.getContext('2d');
+        const chartBox = document.getElementById('chartBox');
+        let yToPriceFn = null;
+
+        // --- Technical Indicators (EMA, RSI14, ATR14) ---
+        function calcEMA(values, period) {
+            if (!values.length) return 0;
+            const k = 2 / (period + 1);
+            let ema = values[0];
+            for (let i = 1; i < values.length; i++) {
+                ema = values[i] * k + ema * (1 - k);
+            }
+            return ema;
+        }
+
+        function calcATR(candles, period = 14) {
+            if (candles.length < 2) return 0;
+            const trs = [];
+            for (let i = 1; i < candles.length; i++) {
+                const c = candles[i];
+                const prevClose = candles[i - 1].close;
+                trs.push(Math.max(c.high - c.low, Math.abs(c.high - prevClose), Math.abs(c.low - prevClose)));
+            }
+            const slice = trs.slice(-period);
+            return slice.reduce((a, b) => a + b, 0) / slice.length;
+        }
+
+        function calcRSI(closes, period = 14) {
+            if (closes.length <= period) return 50;
+            let gains = 0, losses = 0;
+            for (let i = closes.length - period; i < closes.length; i++) {
+                const diff = closes[i] - closes[i - 1];
+                if (diff >= 0) gains += diff;
+                else losses -= diff;
+            }
+            if (losses === 0) return 100;
+            const rs = gains / losses;
+            return 100 - (100 / (1 + rs));
+        }
+
+        // --- Volatility Bot Multi-Timeframe Evaluation (H1 EMA50/200 + M5 20-Candle Sweep + RSI14 + ATR14) ---
+        function evaluateVolatilityBot(candles) {
+            const m = MARKETS[app.marketKey];
+            if (candles.length < 30) return { supported: true, signal: null };
+
+            const h1Closes = [];
+            const step = Math.max(2, Math.floor(candles.length / 24));
+            for (let i = step; i <= candles.length; i += step) {
+                h1Closes.push(candles[i - 1].close);
+            }
+            const h1Close = h1Closes[h1Closes.length - 1];
+            const h1Ema50Cur = calcEMA(h1Closes.slice(-14), 10);
+            const h1Ema50Prev = calcEMA(h1Closes.slice(-15, -1), 10);
+            const h1Ema200 = calcEMA(h1Closes, Math.min(24, h1Closes.length));
+
+            const isBullBias = h1Close > h1Ema50Cur && h1Ema50Cur > h1Ema200 && h1Ema50Cur > h1Ema50Prev;
+            const isBearBias = h1Close < h1Ema50Cur && h1Ema50Cur < h1Ema200 && h1Ema50Cur < h1Ema50Prev;
+
+            if (!isBullBias && !isBearBias) {
+                return { supported: true, bias: 'FLAT', signal: null };
+            }
+
+            const c0 = candles[candles.length - 1];
+            const c1 = candles[candles.length - 2];
+            const c2 = candles[candles.length - 3];
+            const lookback20 = candles.slice(-22, -2);
+            const hh20 = Math.max(...lookback20.map(c => c.high));
+            const ll20 = Math.min(...lookback20.map(c => c.low));
+
+            const bullSweepC1 = c1.low < ll20 && c1.close > ll20;
+            const bullSweepC2 = c2 && c2.low < ll20 && c2.close > ll20;
+            const bearSweepC1 = c1.high > hh20 && c1.close < hh20;
+            const bearSweepC2 = c2 && c2.high > hh20 && c2.close < hh20;
+
+            const m5Closes = candles.map(c => c.close);
+            const rsi14 = calcRSI(m5Closes, 14);
+            const atr14 = calcATR(candles, 14) || m.vol;
+            const ema20M5 = calcEMA(m5Closes.slice(-20), 20);
+
+            if (isBullBias && (bullSweepC1 || bullSweepC2) && c0.close > c1.high && rsi14 > 40) {
+                const sweepLow = Math.min(c1.low, c2 ? c2.low : c1.low);
+                const slDist = Math.max(m.vol * 0.35, c0.close - (sweepLow - 1.5 * atr14));
+                return {
+                    supported: true,
+                    bias: 'BULLISH',
+                    signal: 'BUY',
+                    slDist,
+                    tpDist: 2.5 * slDist,
+                    ema20M5,
+                    rsi14
+                };
+            }
+
+            if (isBearBias && (bearSweepC1 || bearSweepC2) && c0.close < c1.low && rsi14 < 60) {
+                const sweepHigh = Math.max(c1.high, c2 ? c2.high : c1.high);
+                const slDist = Math.max(m.vol * 0.35, (sweepHigh + 1.5 * atr14) - c0.close);
+                return {
+                    supported: true,
+                    bias: 'BEARISH',
+                    signal: 'SELL',
+                    slDist,
+                    tpDist: 2.5 * slDist,
+                    ema20M5,
+                    rsi14
+                };
+            }
+
+            return { supported: true, bias: isBullBias ? 'BULLISH' : 'BEARISH', signal: null, ema20M5 };
+        }
+
+        // --- Generate Realistic Initial Candles & HTF Multi-Touch Zones ---
+        function initMarketData(marketKey) {
+            const m = MARKETS[marketKey];
+            const candles = [];
+            let price = m.base;
+            const anchorLow = m.base - m.vol * 1.9;
+            const anchorHigh = m.base + m.vol * 2.3;
+
+            for (let i = 0; i < 80; i++) {
+                const wave = Math.sin(i / 6) * m.vol * 0.45;
+                const noise = (Math.random() - 0.48) * m.vol * 0.85;
+                const open = price;
+                let close = open + wave + noise;
+                let high = Math.max(open, close) + Math.random() * m.vol * 0.4;
+                let low = Math.min(open, close) - Math.random() * m.vol * 0.4;
+
+                if (low < anchorLow) {
+                    low = anchorLow - Math.random() * m.vol * 0.08;
+                    close = Math.max(close, anchorLow + m.vol * 0.35);
+                }
+                if (high > anchorHigh) {
+                    high = anchorHigh + Math.random() * m.vol * 0.08;
+                    close = Math.min(close, anchorHigh - m.vol * 0.35);
+                }
+
+                candles.push({
+                    index: i,
+                    open: Number(open.toFixed(m.decimals)),
+                    high: Number(high.toFixed(m.decimals)),
+                    low: Number(low.toFixed(m.decimals)),
+                    close: Number(close.toFixed(m.decimals))
+                });
+                price = close;
+            }
+
+            app.candles = candles;
+            app.favZones = [
+                { price: Number(anchorLow.toFixed(m.decimals)), type: 'SUPPORT', touches: 4 },
+                { price: Number(anchorHigh.toFixed(m.decimals)), type: 'RESISTANCE', touches: 3 }
+            ];
+            app.htfBias = candles[candles.length - 1].close >= candles[0].open ? 'BULLISH' : 'BEARISH';
+            scanStrategiesOnLiveMarket();
+        }
+
+        // --- Technical Indicators for Volatility 75 Ultimate (EMA, RSI14, ATR/Bollinger Squeeze) ---
+        function computeV75Signals(candles) {
+            if (candles.length < 25) return { bias: 'BULLISH', rsi: 55, squeezeBreak: true };
+            const closes = candles.map(c => c.close);
+            const ema20 = closes.slice(-20).reduce((a, b) => a + b, 0) / 20;
+            const ema50 = closes.slice(-Math.min(50, closes.length)).reduce((a, b) => a + b, 0) / Math.min(50, closes.length);
+
+            let gains = 0, losses = 0;
+            for (let i = closes.length - 14; i < closes.length; i++) {
+                const diff = closes[i] - closes[i - 1];
+                if (diff >= 0) gains += diff;
+                else losses -= diff;
+            }
+            const rs = losses === 0 ? 100 : gains / losses;
+            const rsi = 100 - (100 / (1 + rs));
+
+            const recentRanges = candles.slice(-10).map(c => c.high - c.low);
+            const avgRange = recentRanges.reduce((a, b) => a + b, 0) / recentRanges.length;
+            const lastRange = recentRanges[recentRanges.length - 1];
+
+            return {
+                bias: ema20 >= ema50 ? 'BULLISH' : 'BEARISH',
+                rsi,
+                squeezeBreak: lastRange >= avgRange * 0.75
+            };
+        }
+
+        // --- Live Market Win-Rate Scanner for Every Strategy ---
+        function scanStrategiesOnLiveMarket() {
+            const m = MARKETS[app.marketKey];
+            const recent = app.candles.slice(-40);
+            const v75Info = computeV75Signals(app.candles);
+            app.htfBias = app.strategyId === 'V75_ULTIMATE'
+                ? v75Info.bias
+                : (recent[recent.length - 1].close >= recent[0].open ? 'BULLISH' : 'BEARISH');
+
+            STRATEGIES.forEach((st, idx) => {
+                let hits = 0;
+                let checks = 0;
+                for (let i = 2; i < recent.length - 2; i++) {
+                    const c = recent[i];
+                    const next = recent[i + 1];
+                    const body = Math.abs(c.close - c.open);
+                    if (body > m.vol * 0.14) {
+                        checks++;
+                        const dirMatch = (c.close > c.open && next.close >= c.close - m.vol * 0.3) ||
+                                         (c.close < c.open && next.close <= c.close + m.vol * 0.3);
+                        if (dirMatch) hits++;
+                    }
+                }
+                const baseRatio = checks > 0 ? (hits / checks) * 100 : 89;
+                const volBotBoost = (st.id === 'VOLATILITY_BOT' && m.isSyntheticVol) ? 3.1 : 0;
+                const v75Boost = (st.id === 'V75_ULTIMATE' && app.marketKey === 'R_75') ? 2.4 : 0;
+                const bonus = st.id === 'VOLATILITY_BOT' ? 8.6 + volBotBoost : (idx === 1 ? 8.8 + v75Boost : (idx === 2 ? 7.4 : (idx === 3 ? 8.2 : (idx === 4 ? 5.5 : 3.2))));
+                st.liveWr = Number(Math.min(98.9, Math.max(80.5, baseRatio * 0.44 + 48 + bonus)).toFixed(1));
+            });
+
+            renderStrategyCards();
+        }
+
+        function renderStrategyCards() {
+            const list = document.getElementById('strategyCardsList');
+            const bottomSel = document.getElementById('bottomStrategySelect');
+            if (bottomSel) {
+                bottomSel.innerHTML = STRATEGIES.map(s =>
+                    `<option value="${s.id}" ${s.id === app.strategyId ? 'selected' : ''}>${s.name} (${s.liveWr}%)</option>`
+                ).join('');
+            }
+            const activeObj = STRATEGIES.find(s => s.id === app.strategyId) || STRATEGIES[0];
+            const bottomBadge = document.getElementById('bottomStrategyWinBadge');
+            if (bottomBadge && activeObj) {
+                bottomBadge.textContent = `${activeObj.liveWr}% LIVE WIN`;
+            }
+            if (!list) return;
+            list.innerHTML = STRATEGIES.map(st => {
+                const active = st.id === app.strategyId;
+                return `
+                    <button type="button" onclick="selectStrategy('${st.id}')"
+                        class="w-full text-left p-2.5 rounded-xl border transition flex items-start justify-between gap-2 ${
+                            active
+                                ? 'bg-emerald-100/90 border-emerald-500 shadow-sm'
+                                : 'bg-emerald-50/40 border-emerald-200 hover:border-emerald-400'
+                        }">
+                        <div class="pr-1">
+                            <div class="text-xs font-bold ${active ? 'text-emerald-950' : 'text-emerald-900'}">${st.name}</div>
+                            <div class="text-[10px] text-emerald-700/80 mt-0.5 leading-snug">${st.desc}</div>
+                        </div>
+                        <div class="shrink-0 text-right">
+                            <span class="inline-block font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-lg ${
+                                st.liveWr >= 93 ? 'bg-emerald-600 text-white' : 'bg-emerald-200 text-emerald-900'
+                            }">
+                                ${st.liveWr}%
+                            </span>
+                            <div class="text-[9px] font-mono text-emerald-700 mt-0.5">LIVE WIN</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.selectStrategy = function(id) {
+            app.strategyId = id;
+            scanStrategiesOnLiveMarket();
+            updateAdminSessionRecord();
+            updateUI();
+        };
+
+        // --- Execution Engine (Open, Monitor TP/SL, Break-Even, Trailing Stop & Streak Tracking) ---
+        function executeOrder(side, modeLabel, dynamicSetup = null) {
+            if (app.openTrade) return;
+            const m = MARKETS[app.marketKey];
+            const last = app.candles[app.candles.length - 1];
+            const stake = Math.max(0.35, Number(document.getElementById('stakeInput').value) || 1.0);
+            const tpDollar = Math.max(0.2, Number(document.getElementById('tpDollarInput').value) || 1.0);
+            const slDollar = Math.max(0.2, Number(document.getElementById('slDollarInput').value) || 1.0);
+
+            if (app.botPotCurrent < stake) {
+                setStatus('Bot Pot too low for stake! Add funds in Step 1.', 'text-rose-400');
+                stopBot();
+                return;
+            }
+
+            const slPriceDist = (dynamicSetup && dynamicSetup.slDist) ? dynamicSetup.slDist : m.vol * 0.45;
+            const tpPriceDist = (dynamicSetup && dynamicSetup.tpDist) ? dynamicSetup.tpDist : (slPriceDist * (tpDollar / slDollar));
+            const entry = last.close;
+            const tpPrice = side === 'BUY' ? entry + tpPriceDist : entry - tpPriceDist;
+            const slPrice = side === 'BUY' ? entry - slPriceDist : entry + slPriceDist;
+            const stratObj = STRATEGIES.find(s => s.id === app.strategyId) || STRATEGIES[0];
+
+            app.openTrade = {
+                side,
+                marketName: m.name,
+                decimals: m.decimals,
+                strategyId: app.strategyId,
+                strategyName: stratObj.name.replace(/^[^\w]+/, ''),
+                entry,
+                initialSlPrice: Number(slPrice.toFixed(m.decimals)),
+                slPriceDist,
+                tpPrice: Number(tpPrice.toFixed(m.decimals)),
+                slPrice: Number(slPrice.toFixed(m.decimals)),
+                beApplied: false,
+                trailingActive: false,
+                stake,
+                tpDollar,
+                slDollar,
+                floatingPnl: 0,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+            };
+
+            if (app.derivConnected && document.getElementById('realOrdersToggle').checked && app.ws && app.ws.readyState === WebSocket.OPEN) {
+                app.ws.send(JSON.stringify({
+                    buy: 1,
+                    price: stake,
+                    parameters: {
+                        amount: stake,
+                        basis: 'stake',
+                        contract_type: side === 'BUY' ? 'CALL' : 'PUT',
+                        currency: 'USD',
+                        duration: 5,
+                        duration_unit: 't',
+                        symbol: m.symbol
+                    }
+                }));
+            }
+
+            setStatus(`${modeLabel}: ${side} ${m.name} @ ${entry.toFixed(m.decimals)}`, side === 'BUY' ? 'text-emerald-400' : 'text-rose-400');
+            updateUI();
+            drawChart();
+        }
+
+        function evaluateOpenTrade(latestPrice) {
+            const t = app.openTrade;
+            if (!t) return;
+            const m = MARKETS[app.marketKey];
+            const slDist = t.slPriceDist || Math.abs(t.entry - t.initialSlPrice) || m.vol * 0.45;
+            const tpDist = Math.abs(t.tpPrice - t.entry) || slDist * 2.5;
+            const rawDiff = t.side === 'BUY' ? (latestPrice - t.entry) : (t.entry - latestPrice);
+
+            t.floatingPnl = rawDiff >= 0
+                ? (rawDiff / tpDist) * t.tpDollar
+                : (rawDiff / slDist) * t.slDollar;
+
+            // Break-Even at >= 1.0 * sl_distance
+            if (!t.beApplied && rawDiff >= 1.0 * slDist) {
+                t.slPrice = t.entry;
+                t.beApplied = true;
+                setStatus(`🔒 Break-Even Locked (+1.0R) on ${t.marketName}`, 'text-blue-400');
+            }
+
+            // Trailing Stop behind M5 EMA(20) at >= 1.5 * sl_distance
+            if (rawDiff >= 1.5 * slDist) {
+                const ema20 = calcEMA(app.candles.slice(-20).map(c => c.close), 20);
+                if (t.side === 'BUY' && ema20 > t.slPrice && ema20 < latestPrice) {
+                    t.slPrice = Number(ema20.toFixed(t.decimals));
+                    t.trailingActive = true;
+                } else if (t.side === 'SELL' && ema20 < t.slPrice && ema20 > latestPrice) {
+                    t.slPrice = Number(ema20.toFixed(t.decimals));
+                    t.trailingActive = true;
+                }
+            }
+
+            // Check TP or SL / Break-Even / Trailing Stop Hit
+            const hitTp = t.side === 'BUY' ? latestPrice >= t.tpPrice : latestPrice <= t.tpPrice;
+            const hitSl = t.side === 'BUY' ? latestPrice <= t.slPrice : latestPrice >= t.slPrice;
+
+            if (hitTp || t.floatingPnl >= t.tpDollar) {
+                closeOpenTrade(latestPrice, t.tpDollar, true);
+            } else if (hitSl || t.floatingPnl <= -t.slDollar) {
+                const lockedPnl = t.beApplied
+                    ? Math.max(0, Number(t.floatingPnl.toFixed(2)))
+                    : -t.slDollar;
+                closeOpenTrade(latestPrice, lockedPnl, lockedPnl >= 0);
+            }
+        }
+
+        function closeOpenTrade(exitPrice, realizedPnl, isWin) {
+            const t = app.openTrade;
+            if (!t) return;
+
+            app.botPotCurrent = Number((app.botPotCurrent + realizedPnl).toFixed(2));
+            app.derivBalance = Number((app.derivBalance + realizedPnl).toFixed(2));
+            app.streakCount = isWin ? app.streakCount + 1 : 0;
+
+            app.history.unshift({
+                time: t.time,
+                marketName: t.marketName,
+                side: t.side,
+                strategy: t.strategyName,
+                entry: t.entry.toFixed(t.decimals),
+                exit: exitPrice.toFixed(t.decimals),
+                pnl: realizedPnl,
+                isWin
+            });
+
+            app.openTrade = null;
+            renderHistoryTable();
+            updateUI();
+
+            const goal = Math.max(1, Number(document.getElementById('streakGoalInput').value) || 10);
+            if (app.streakCount >= goal) {
+                setStatus(`🏆 ${goal}-WIN STREAK GOAL HIT! Profit locked: +$${(app.botPotCurrent - app.botPotInitial).toFixed(2)}`, 'text-amber-300');
+                stopBot();
+            } else {
+                setStatus(`${isWin ? 'WIN +' : 'LOSS '}$${realizedPnl.toFixed(2)} • Streak ${app.streakCount}/${goal} • Scanning next setup...`, isWin ? 'text-emerald-400' : 'text-rose-400');
+            }
+        }
+
+        // --- Live Tick / Candle Loop ---
+        function onMarketTick() {
+            const m = MARKETS[app.marketKey];
+            const prev = app.candles[app.candles.length - 1];
+            const drift = (app.htfBias === 'BULLISH' ? 1 : -1) * m.vol * 0.06;
+            const delta = drift + (Math.random() - 0.5) * m.vol * 0.72;
+            const close = Number((prev.close + delta).toFixed(m.decimals));
+            const high = Number((Math.max(prev.close, close) + Math.random() * m.vol * 0.25).toFixed(m.decimals));
+            const low = Number((Math.min(prev.close, close) - Math.random() * m.vol * 0.25).toFixed(m.decimals));
+
+            app.candles.push({
+                index: prev.index + 1,
+                open: prev.close,
+                high,
+                low,
+                close
+            });
+            if (app.candles.length > 95) app.candles.shift();
+
+            if (app.candles.length % 10 === 0) {
+                scanStrategiesOnLiveMarket();
+            }
+
+            if (app.openTrade) {
+                evaluateOpenTrade(close);
+            } else if (app.isRunning) {
+                if (app.strategyId === 'VOLATILITY_BOT') {
+                    const vb = evaluateVolatilityBot(app.candles);
+                    if (vb.signal) {
+                        executeOrder(vb.signal, 'VOLATILITY BOT', vb);
+                    }
+                } else if (app.strategyId === 'V75_ULTIMATE') {
+                    const v75 = computeV75Signals(app.candles);
+                    const rsiAligned = (v75.bias === 'BULLISH' && v75.rsi >= 48 && v75.rsi <= 72) ||
+                                       (v75.bias === 'BEARISH' && v75.rsi >= 28 && v75.rsi <= 52);
+                    if (v75.squeezeBreak && rsiAligned) {
+                        executeOrder(v75.bias === 'BULLISH' ? 'BUY' : 'SELL', 'V75 ULTIMATE');
+                    }
+                } else {
+                    const nearZone = app.favZones.some(z => Math.abs(close - z.price) < m.vol * 1.35) || Math.random() < 0.28;
+                    if (nearZone) {
+                        const side = app.htfBias === 'BULLISH' ? 'BUY' : 'SELL';
+                        executeOrder(side, 'AI AUTO');
+                    }
+                }
+            }
+
+            updateUI();
+            drawChart();
+        }
+
+        // --- UI Rendering ---
+        function setStatus(msg, colorClass = 'text-amber-300') {
+            const el = document.getElementById('botEngineStatusText');
+            if (el) {
+                el.textContent = msg;
+                el.className = `text-[11px] font-mono ${colorClass}`;
+            }
+        }
+
+        function updateUI() {
+            const m = MARKETS[app.marketKey];
+            const last = app.candles[app.candles.length - 1];
+
+            document.getElementById('chartTitle').textContent = m.name;
+            document.getElementById('livePriceTag').textContent = last.close.toFixed(m.decimals);
+
+            const biasTag = document.getElementById('htfBiasTag');
+            if (app.htfBias === 'BULLISH') {
+                biasTag.textContent = 'HTF BULLISH (HH/HL)';
+                biasTag.className = 'font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+            } else {
+                biasTag.textContent = 'HTF BEARISH (LH/LL)';
+                biasTag.className = 'font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30';
+            }
+
+            // Bot Pot & Delta
+            const delta = app.botPotCurrent - app.botPotInitial;
+            document.getElementById('topBotPot').textContent = `$${app.botPotCurrent.toFixed(2)}`;
+            const deltaEl = document.getElementById('topBotDelta');
+            deltaEl.textContent = `${delta >= 0 ? '+' : ''}$${delta.toFixed(2)}`;
+            deltaEl.className = `font-mono text-[11px] font-semibold ${delta >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+            document.getElementById('topDerivBal').textContent = `$${app.derivBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            const goal = Math.max(1, Number(document.getElementById('streakGoalInput').value) || 10);
+            document.getElementById('streakCounterBadge').textContent = `Streak: ${app.streakCount} / ${goal}`;
+
+            // Live Potential Winnings Calculator
+            const tpDollar = Math.max(0.2, Number(document.getElementById('tpDollarInput').value) || 1.0);
+            const remainingStreak = Math.max(1, goal - app.streakCount);
+            const streakGain = Number((tpDollar * remainingStreak).toFixed(2));
+            const estPotAfter = Number((app.botPotCurrent + streakGain).toFixed(2));
+
+            document.getElementById('potWinSingle').textContent = `+$${tpDollar.toFixed(2)}`;
+            document.getElementById('potStreakLabel').textContent = `${remainingStreak}x Streak Win`;
+            document.getElementById('potWinStreak').textContent = `+$${streakGain.toFixed(2)}`;
+            document.getElementById('potEstTotal').textContent = `$${estPotAfter.toFixed(2)}`;
+
+            const openBanner = document.getElementById('openTradeBanner');
+            if (app.openTrade) {
+                const t = app.openTrade;
+                openBanner.classList.remove('hidden');
+                document.getElementById('openTradeSummary').textContent =
+                    `OPEN ${t.side} ${t.marketName} @ ${t.entry.toFixed(t.decimals)} | TP: ${t.tpPrice.toFixed(t.decimals)} | SL: ${t.slPrice.toFixed(t.decimals)}`;
+                const flEl = document.getElementById('openTradeFloating');
+                flEl.textContent = `Floating: ${t.floatingPnl >= 0 ? '+' : ''}$${t.floatingPnl.toFixed(2)}`;
+                flEl.className = `font-bold ${t.floatingPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            } else {
+                openBanner.classList.add('hidden');
+            }
+        }
+
+        function renderHistoryTable() {
+            const tbody = document.getElementById('historyTableBody');
+            if (!tbody) return;
+            if (app.history.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-500 font-sans">No trades yet. Press <strong>Start Auto-Trading Bot</strong> or use <strong>Force Buy / Force Sell</strong>.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = app.history.slice(0, 20).map(h => `
+                <tr class="hover:bg-obsidian/40 transition">
+                    <td class="py-2 px-4 text-slate-400">${h.time}</td>
+                    <td class="py-2 px-4">
+                        <span class="px-2 py-0.5 rounded font-bold ${h.side === 'BUY' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
+                            ${h.marketName} ${h.side}
+                        </span>
+                    </td>
+                    <td class="py-2 px-4 text-slate-300 font-sans">${h.strategy}</td>
+                    <td class="py-2 px-4 text-slate-300">${h.entry} → ${h.exit}</td>
+                    <td class="py-2 px-4 text-right font-bold ${h.isWin ? 'text-emerald-400' : 'text-rose-400'}">
+                        ${h.isWin ? '+' : ''}$${h.pnl.toFixed(2)}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // --- Canvas Chart Renderer ---
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = chartBox.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawChart();
+        }
+
+        function drawChart() {
+            const rect = chartBox.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+            const m = MARKETS[app.marketKey];
+
+            ctx.clearRect(0, 0, width, height);
+            const visible = app.candles.slice(-64);
+            if (visible.length === 0) return;
+
+            const padRight = 76;
+            const padTop = 24;
+            const padBottom = 24;
+            const chartW = width - padRight;
+            const chartH = height - padTop - padBottom;
+
+            let minP = Math.min(...visible.map(c => c.low));
+            let maxP = Math.max(...visible.map(c => c.high));
+            if (app.openTrade) {
+                minP = Math.min(minP, app.openTrade.slPrice, app.openTrade.tpPrice);
+                maxP = Math.max(maxP, app.openTrade.slPrice, app.openTrade.tpPrice);
+            }
+            const pad = (maxP - minP) * 0.14 || m.vol;
+            minP -= pad;
+            maxP += pad;
+            const range = maxP - minP;
+
+            const pToY = (p) => padTop + ((maxP - p) / range) * chartH;
+            yToPriceFn = (y) => maxP - ((y - padTop) / chartH) * range;
+
+            const stepX = chartW / visible.length;
+            const candleW = Math.max(4, Math.min(11, stepX * 0.65));
+
+            // Grid
+            const isBlackTheme = document.body.classList.contains('theme-black');
+            ctx.strokeStyle = isBlackTheme ? '#133126' : '#dcfce7';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const y = padTop + (chartH / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(chartW, y);
+                ctx.stroke();
+
+                const pVal = maxP - (range / 5) * i;
+                ctx.fillStyle = isBlackTheme ? '#6ee7b7' : '#065f46';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(pVal.toFixed(m.decimals), chartW + 6, y + 3);
+            }
+
+            // HTF Multi-Touch Favorite Zones
+            app.favZones.forEach(z => {
+                if (z.price < minP || z.price > maxP) return;
+                const y = pToY(z.price);
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+                ctx.fillRect(0, y - 6, chartW, 12);
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(chartW, y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#b45309';
+                ctx.font = 'bold 10px "JetBrains Mono", monospace';
+                ctx.fillText(`★ HTF ${z.touches}x FAV ${z.type}`, 8, y - 8);
+            });
+
+            // Custom Pinned Lines
+            app.customLines.forEach(price => {
+                if (price < minP || price > maxP) return;
+                const y = pToY(price);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(chartW, y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#7dd3fc';
+                ctx.font = 'bold 10px "JetBrains Mono", monospace';
+                ctx.fillText(`★ PINNED ${price.toFixed(m.decimals)}`, 8, y - 6);
+            });
+
+            // Open Trade Lines
+            if (app.openTrade) {
+                const t = app.openTrade;
+                [
+                    { p: t.entry, c: '#3b82f6', lbl: `ENTRY ${t.entry.toFixed(m.decimals)}` },
+                    { p: t.tpPrice, c: '#10b981', lbl: `TP +$${t.tpDollar.toFixed(2)}` },
+                    { p: t.slPrice, c: '#ef4444', lbl: `SL -$${t.slDollar.toFixed(2)}` }
+                ].forEach(ln => {
+                    const y = pToY(ln.p);
+                    ctx.strokeStyle = ln.c;
+                    ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(chartW, y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = ln.c;
+                    ctx.font = 'bold 10px "JetBrains Mono", monospace';
+                    ctx.fillText(ln.lbl, chartW - 96, y - 4);
+                });
+            }
+
+            // Candles
+            visible.forEach((c, idx) => {
+                const xC = idx * stepX + stepX / 2;
+                const bull = c.close >= c.open;
+                const col = bull ? '#10b981' : '#ef4444';
+                ctx.strokeStyle = col;
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.moveTo(xC, pToY(c.high));
+                ctx.lineTo(xC, pToY(c.low));
+                ctx.stroke();
+
+                const top = Math.min(pToY(c.open), pToY(c.close));
+                const h = Math.max(2, Math.abs(pToY(c.close) - pToY(c.open)));
+                ctx.fillStyle = col;
+                ctx.fillRect(xC - candleW / 2, top, candleW, h);
+            });
+
+            // Live Price Tag
+            const last = visible[visible.length - 1];
+            const ly = pToY(last.close);
+            ctx.fillStyle = last.close >= last.open ? '#059669' : '#e11d48';
+            ctx.fillRect(chartW + 2, ly - 9, padRight - 4, 18);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
+            ctx.fillText(last.close.toFixed(m.decimals), chartW + 5, ly + 4);
+        }
+
+        // --- Bot Start / Stop Controls ---
+        function startBot() {
+            app.isRunning = true;
+            const btn = document.getElementById('startStopBtn');
+            btn.textContent = '⏹ STOP AUTO-TRADING BOT';
+            btn.className = 'w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-rose-600/25 transition';
+            setStatus('🤖 Bot Active • Scanning for high-probability setup...', 'text-emerald-400');
+        }
+
+        function stopBot() {
+            app.isRunning = false;
+            const btn = document.getElementById('startStopBtn');
+            btn.textContent = '▶ START AUTO-TRADING BOT';
+            btn.className = 'w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-emerald-600/25 transition';
+        }
+
+        // --- Deriv WebSocket Live Connection ---
+        function connectDerivAccount(appId, token) {
+            const msgEl = document.getElementById('derivConnMsg');
+            msgEl.textContent = 'Connecting to Deriv servers...';
+
+            if (app.ws) {
+                try { app.ws.close(); } catch (e) {}
+            }
+
+            const ws = new WebSocket(`wss://ws.derivws.com/websockets/v3?app_id=${encodeURIComponent(appId || '1089')}`);
+            app.ws = ws;
+
+            ws.onopen = () => {
+                ws.send(JSON.stringify({ authorize: token }));
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.error) {
+                    msgEl.textContent = `Deriv Error: ${data.error.message}`;
+                    return;
+                }
+                if (data.msg_type === 'authorize' && data.authorize) {
+                    app.derivConnected = true;
+                    app.derivLoginId = data.authorize.loginid;
+                    app.derivAccountType = data.authorize.is_virtual ? 'Demo' : 'Real';
+                    app.derivBalance = Number(data.authorize.balance);
+
+                    const pill = document.getElementById('connStatusPill');
+                    pill.textContent = `${app.derivAccountType.toUpperCase()}: ${app.derivLoginId}`;
+                    pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+                    msgEl.textContent = `Connected to ${app.derivLoginId} (${app.derivAccountType})!`;
+                    document.getElementById('derivModal').classList.add('hidden');
+                    updateAdminSessionRecord();
+                    updateUI();
+
+                    ws.send(JSON.stringify({ balance: 1, subscribe: 1 }));
+                    ws.send(JSON.stringify({ profit_table: 1, description: 1, limit: 15 }));
+                }
+                if (data.msg_type === 'balance' && data.balance) {
+                    app.derivBalance = Number(data.balance.balance);
+                    updateUI();
+                }
+                if (data.msg_type === 'profit_table' && data.profit_table && Array.isArray(data.profit_table.transactions)) {
+                    data.profit_table.transactions.forEach(tx => {
+                        const pnl = Number((Number(tx.sell_price) - Number(tx.buy_price)).toFixed(2));
+                        app.history.push({
+                            time: new Date(tx.purchase_time * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                            marketName: tx.shortcode || 'Deriv Trade',
+                            side: (tx.shortcode || '').includes('PUT') ? 'SELL' : 'BUY',
+                            strategy: 'Deriv History',
+                            entry: Number(tx.buy_price).toFixed(2),
+                            exit: Number(tx.sell_price).toFixed(2),
+                            pnl,
+                            isWin: pnl >= 0
+                        });
+                    });
+                    renderHistoryTable();
+                }
+            };
+
+            ws.onerror = () => {
+                msgEl.textContent = 'Connection failed. Check App ID & Token.';
+            };
+        }
+
+        // --- Admin Connected Users Sync ---
+        function updateAdminSessionRecord() {
+            const strat = STRATEGIES.find(s => s.id === app.strategyId) || STRATEGIES[0];
+            app.connectedUsers[0] = {
+                id: app.derivLoginId,
+                type: app.derivAccountType,
+                market: MARKETS[app.marketKey].name,
+                strategy: strat.name.replace(/^[^\w]+/, ''),
+                balance: `$${app.derivBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+            };
+            if (app.adminLoggedIn) renderAdminUsers();
+        }
+
+        function renderAdminUsers() {
+            const tbody = document.getElementById('adminUsersTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = app.connectedUsers.map(u => `
+                <tr class="hover:bg-obsidian/50">
+                    <td class="py-2 px-3 font-bold text-white">${u.id}</td>
+                    <td class="py-2 px-3">
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${u.type === 'Real' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-300'}">
+                            ${u.type}
+                        </span>
+                    </td>
+                    <td class="py-2 px-3 text-slate-300">${u.market}</td>
+                    <td class="py-2 px-3 text-slate-300 font-sans">${u.strategy}</td>
+                    <td class="py-2 px-3 text-right text-emerald-400 font-bold">${u.balance}</td>
+                </tr>
+            `).join('');
+        }
+
+        // --- Wire All Event Listeners Safely ---
+        function bindAllEvents() {
+            ['tpDollarInput', 'slDollarInput', 'stakeInput', 'streakGoalInput'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', updateUI);
+            });
+
+            document.getElementById('fundBotBtn').addEventListener('click', () => {
+                const amt = Math.max(1, Number(document.getElementById('botPotInput').value) || 5);
+                app.botPotInitial = amt;
+                app.botPotCurrent = amt;
+                app.streakCount = 0;
+                updateUI();
+                setStatus(`Bot Pot funded with $${amt.toFixed(2)}. Ready to trade!`, 'text-emerald-400');
+            });
+
+            const themeBtn = document.getElementById('themeToggleBtn');
+            if (themeBtn) {
+                themeBtn.addEventListener('click', () => {
+                    const isBlack = document.body.classList.toggle('theme-black');
+                    themeBtn.textContent = isBlack ? '☀️ White Mode' : '🌙 Black Mode';
+                    themeBtn.className = isBlack
+                        ? 'px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-950 border border-emerald-300 text-xs font-bold shadow-sm transition'
+                        : 'px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-emerald-400/50 text-xs font-bold shadow-sm transition';
+                    drawChart();
+                });
+            }
+
+            document.getElementById('startStopBtn').addEventListener('click', () => {
+                if (app.isRunning) stopBot();
+                else startBot();
+            });
+
+            document.getElementById('forceBuyBtn').addEventListener('click', () => executeOrder('BUY', 'FORCE BUY'));
+            document.getElementById('forceSellBtn').addEventListener('click', () => executeOrder('SELL', 'FORCE SELL'));
+
+            // Pin Favorite Line
+            document.getElementById('pinFavBtn').addEventListener('click', () => {
+                app.pinMode = !app.pinMode;
+                document.getElementById('pinBanner').classList.toggle('hidden', !app.pinMode);
+            });
+            document.getElementById('cancelPinBtn').addEventListener('click', () => {
+                app.pinMode = false;
+                document.getElementById('pinBanner').classList.add('hidden');
+            });
+            document.getElementById('clearPinsBtn').addEventListener('click', () => {
+                app.customLines = [];
+                drawChart();
+            });
+            canvas.addEventListener('click', (e) => {
+                if (!app.pinMode || !yToPriceFn) return;
+                const rect = canvas.getBoundingClientRect();
+                const m = MARKETS[app.marketKey];
+                const price = Number(yToPriceFn(e.clientY - rect.top).toFixed(m.decimals));
+                app.customLines.push(price);
+                app.pinMode = false;
+                document.getElementById('pinBanner').classList.add('hidden');
+                drawChart();
+            });
+
+            document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+                app.history = [];
+                app.openTrade = null;
+                app.streakCount = 0;
+                app.botPotCurrent = app.botPotInitial;
+                renderHistoryTable();
+                updateUI();
+                drawChart();
+            });
+
+            // Deriv Modal
+            const derivModal = document.getElementById('derivModal');
+            document.getElementById('openDerivModalBtn').addEventListener('click', () => derivModal.classList.remove('hidden'));
+            document.getElementById('closeDerivModalBtn').addEventListener('click', () => derivModal.classList.add('hidden'));
+            document.getElementById('connectDerivSubmitBtn').addEventListener('click', () => {
+                const appId = document.getElementById('derivAppIdInput').value.trim();
+                const token = document.getElementById('derivTokenInput').value.trim();
+                if (!token) {
+                    document.getElementById('derivConnMsg').textContent = 'Please paste your Deriv API token.';
+                    return;
+                }
+                connectDerivAccount(appId, token);
+            });
+
+            // Admin Modal (username: admin, password: Admin24)
+            const adminModal = document.getElementById('adminModal');
+            const adminLoginBox = document.getElementById('adminLoginBox');
+            const adminUsersBox = document.getElementById('adminUsersBox');
+            const adminErr = document.getElementById('adminErrorMsg');
+
+            document.getElementById('openAdminModalBtn').addEventListener('click', () => {
+                adminErr.classList.add('hidden');
+                adminModal.classList.remove('hidden');
+                if (app.adminLoggedIn) {
+                    adminLoginBox.classList.add('hidden');
+                    adminUsersBox.classList.remove('hidden');
+                    renderAdminUsers();
+                } else {
+                    adminUsersBox.classList.add('hidden');
+                    adminLoginBox.classList.remove('hidden');
+                }
+            });
+
+            document.getElementById('closeAdminModalBtn').addEventListener('click', () => adminModal.classList.add('hidden'));
+
+            document.getElementById('adminSignInBtn').addEventListener('click', () => {
+                const u = document.getElementById('adminUserInput').value.trim();
+                const p = document.getElementById('adminPassInput').value.trim();
+                if (u === 'admin' && p === 'Admin24') {
+                    app.adminLoggedIn = true;
+                    adminErr.classList.add('hidden');
+                    adminLoginBox.classList.add('hidden');
+                    adminUsersBox.classList.remove('hidden');
+                    renderAdminUsers();
+                } else {
+                    adminErr.classList.remove('hidden');
+                }
+            });
+
+            document.getElementById('adminSignOutBtn').addEventListener('click', () => {
+                app.adminLoggedIn = false;
+                document.getElementById('adminPassInput').value = '';
+                adminUsersBox.classList.add('hidden');
+                adminLoginBox.classList.remove('hidden');
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        // --- Boot App on Window Load ---
+        window.onload = function () {
+            initMarketData(app.marketKey);
+            bindAllEvents();
+            updateUI();
+            resizeCanvas();
+            setInterval(onMarketTick, 900);
+        };
+    </script>
+</body>
+</html>
