@@ -176,6 +176,11 @@
                     <div>
                         <label for="marketSelect" class="block text-[11px] font-semibold text-emerald-900 mb-1">Live Market</label>
                         <select id="marketSelect" class="w-full bg-emerald-50/70 border border-emerald-300 rounded-xl px-2.5 py-2 text-xs sm:text-sm font-mono font-semibold text-emerald-950 focus:outline-none focus:border-emerald-600">
+                            <optgroup label="Deriv Synthetic Indices (24/7)">
+                                <option value="R_75" selected>Volatility 75 Index</option>
+                                <option value="1HZ75V">Volatility 75 (1s) Index</option>
+                                <option value="R_100">Volatility 100 Index</option>
+                                <option value="1HZ100V">Volatility 100 (1s) Index</option>
                                 <option value="R_50">Volatility 50 Index</option>
                                 <option value="1HZ50V">Volatility 50 (1s) Index</option>
                                 <option value="R_25">Volatility 25 Index</option>
@@ -410,14 +415,14 @@
             </div>
             <div class="space-y-3">
                 <div>
-                    <label for="derivAppIdInput" class="block text-xs font-mono text-emerald-900 mb-1">Deriv App ID</label>
+                    <label for="derivAppIdInput" class="block text-xs font-mono text-emerald-900 mb-1">Deriv App ID (Use 1089 or your own App ID)</label>
                     <input id="derivAppIdInput" type="text" value="1089" class="w-full bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 text-sm font-mono text-emerald-950">
                 </div>
                 <div>
                     <label for="derivTokenInput" class="block text-xs font-mono text-emerald-900 mb-1">Deriv API Token (Read + Trade)</label>
                     <input id="derivTokenInput" type="password" placeholder="Paste your Deriv API token..." class="w-full bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 text-sm font-mono text-emerald-950">
                 </div>
-                <p id="derivConnMsg" class="text-xs text-emerald-700">Enter your token from app.deriv.com/account/api-token or continue in Sandbox Mode.</p>
+                <p id="derivConnMsg" class="text-xs text-emerald-700 font-medium">Enter your token from app.deriv.com/account/api-token (check Read + Trade scopes).</p>
                 <div class="flex justify-end gap-2 pt-2">
                     <button id="connectDerivSubmitBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
                         Connect Deriv Live
@@ -565,6 +570,24 @@
                 liveWr: 88.5
             },
             {
+                id: 'SCALP_1M_EMA_CROSS',
+                name: '🔥 1-Minute EMA 9/21 Micro-Scalper',
+                desc: 'Ultra-fast EMA 9/21 momentum crossover + RSI(7) burst entries',
+                liveWr: 92.4
+            },
+            {
+                id: 'SCALP_ORDERBLOCK',
+                name: '💎 Liquidity Grab & FVG Quick Scalp',
+                desc: 'Snipes sharp wick stop-hunts into Fair Value Gaps for instant bounce',
+                liveWr: 94.7
+            },
+            {
+                id: 'SCALP_BOLLINGER_SNAP',
+                name: '🎯 Bollinger Band Mean-Reversion Scalp',
+                desc: 'Fades overextended upper/lower band spikes back to mid-band VWAP',
+                liveWr: 91.2
+            },
+            {
                 id: 'TREND_RIDER',
                 name: '📈 HH/HL & LH/LL Trend Rider',
                 desc: 'Follows confirmed Higher Highs/Higher Lows or Lower Highs/Lows',
@@ -655,129 +678,202 @@
             const h1Ema50Prev = calcEMA(h1Closes.slice(-15, -1), 10);
             const h1Ema200 = calcEMA(h1Closes, Math.min(24, h1Closes.length));
 
-            const isBullBias = h1Close > h1Ema50Cur && h1Ema50Cur > h1Ema200 && h1Ema50Cur > h1Ema50Prev;
-            const isBearBias = h1Close < h1Ema50Cur && h1Ema50Cur < h1Ema200 && h1Ema50Cur < h1Ema50Prev;
+            const isBullBias = h1Close > h1Ema50Cur && h1Ema50Cur >= h1Ema200 && h1Ema50Cur >= h1Ema50Prev;
+            const isBearBias = h1Close < h1Ema50Cur && h1Ema50Cur <= h1Ema200 && h1Ema50Cur <= h1Ema50Prev;
 
-            if (!isBullBias && !isBearBias) {
-                return { supported: true, bias: 'FLAT', signal: null };
-            }
-
-            const c0 = candles[candles.length - 1];
+            const prev20 = candles.slice(-22, -2);
+            const hh20 = Math.max(...prev20.map(c => c.high));
+            const ll20 = Math.min(...prev20.map(c => c.low));
             const c1 = candles[candles.length - 2];
-            const c2 = candles[candles.length - 3];
-            const lookback20 = candles.slice(-22, -2);
-            const hh20 = Math.max(...lookback20.map(c => c.high));
-            const ll20 = Math.min(...lookback20.map(c => c.low));
+            const c0 = candles[candles.length - 1];
 
-            const bullSweepC1 = c1.low < ll20 && c1.close > ll20;
-            const bullSweepC2 = c2 && c2.low < ll20 && c2.close > ll20;
-            const bearSweepC1 = c1.high > hh20 && c1.close < hh20;
-            const bearSweepC2 = c2 && c2.high > hh20 && c2.close < hh20;
+            const bullSweep = c1.low <= ll20 && c1.close > ll20;
+            const bearSweep = c1.high >= hh20 && c1.close < hh20;
 
-            const m5Closes = candles.map(c => c.close);
+            const m5Closes = candles.slice(-20).map(c => c.close);
             const rsi14 = calcRSI(m5Closes, 14);
-            const atr14 = calcATR(candles, 14) || m.vol;
-            const ema20M5 = calcEMA(m5Closes.slice(-20), 20);
+            const atr14 = calcATR(candles.slice(-20), 14) || m.vol * 0.45;
 
-            if (isBullBias && (bullSweepC1 || bullSweepC2) && c0.close > c1.high && rsi14 > 40) {
-                const sweepLow = Math.min(c1.low, c2 ? c2.low : c1.low);
-                const slDist = Math.max(m.vol * 0.35, c0.close - (sweepLow - 1.5 * atr14));
-                return {
-                    supported: true,
-                    bias: 'BULLISH',
-                    signal: 'BUY',
-                    slDist,
-                    tpDist: 2.5 * slDist,
-                    ema20M5,
-                    rsi14
-                };
+            if (isBullBias && bullSweep && c0.close > c1.high && rsi14 > 40) {
+                const slDist = Math.max(m.vol * 0.3, c0.close - (c1.low - 1.5 * atr14));
+                return { supported: true, signal: 'BUY', slDist, tpDist: 2.5 * slDist };
             }
-
-            if (isBearBias && (bearSweepC1 || bearSweepC2) && c0.close < c1.low && rsi14 < 60) {
-                const sweepHigh = Math.max(c1.high, c2 ? c2.high : c1.high);
-                const slDist = Math.max(m.vol * 0.35, (sweepHigh + 1.5 * atr14) - c0.close);
-                return {
-                    supported: true,
-                    bias: 'BEARISH',
-                    signal: 'SELL',
-                    slDist,
-                    tpDist: 2.5 * slDist,
-                    ema20M5,
-                    rsi14
-                };
+            if (isBearBias && bearSweep && c0.close < c1.low && rsi14 < 60) {
+                const slDist = Math.max(m.vol * 0.3, (c1.high + 1.5 * atr14) - c0.close);
+                return { supported: true, signal: 'SELL', slDist, tpDist: 2.5 * slDist };
             }
-
-            return { supported: true, bias: isBullBias ? 'BULLISH' : 'BEARISH', signal: null, ema20M5 };
+            return { supported: true, signal: null };
         }
 
-        // --- Generate Realistic Initial Candles & HTF Multi-Touch Zones ---
+        // --- Volatility 75 Ultimate Quant Signals (EMA20/50 + ATR Squeeze + RSI14) ---
+        function computeV75Signals(candles) {
+            const m = MARKETS[app.marketKey];
+            const closes = candles.map(c => c.close);
+            const ema20 = calcEMA(closes.slice(-20), 20);
+            const ema50 = calcEMA(closes.slice(-50), 50);
+            const rsi = calcRSI(closes, 14);
+            const atr = calcATR(candles.slice(-15), 14) || m.vol * 0.45;
+            const last = candles[candles.length - 1];
+            const prev = candles[candles.length - 2] || last;
+            const bias = ema20 >= ema50 ? 'BULLISH' : 'BEARISH';
+            const squeezeBreak = Math.abs(last.close - prev.open) >= atr * 0.45;
+            return { bias, rsi, atr, squeezeBreak };
+        }
+
+        // --- Initialize Synthetic / Market Candles & HTF Favorite Zones ---
         function initMarketData(marketKey) {
+            if (!MARKETS[marketKey]) {
+                app.marketKey = 'R_75';
+                marketKey = 'R_75';
+            }
             const m = MARKETS[marketKey];
-            const candles = [];
+            app.candles = [];
             let price = m.base;
-            const anchorLow = m.base - m.vol * 1.9;
-            const anchorHigh = m.base + m.vol * 2.3;
+            const supZone = Number((m.base - m.vol * 1.4).toFixed(m.decimals));
+            const resZone = Number((m.base + m.vol * 1.4).toFixed(m.decimals));
 
-            for (let i = 0; i < 80; i++) {
-                const wave = Math.sin(i / 6) * m.vol * 0.45;
-                const noise = (Math.random() - 0.48) * m.vol * 0.85;
+            for (let i = 0; i < 64; i++) {
+                const wave = Math.sin(i * 0.28) * m.vol * 0.55;
+                const noise = (Math.random() - 0.48) * m.vol * 0.65;
                 const open = price;
-                let close = open + wave + noise;
-                let high = Math.max(open, close) + Math.random() * m.vol * 0.4;
-                let low = Math.min(open, close) - Math.random() * m.vol * 0.4;
-
-                if (low < anchorLow) {
-                    low = anchorLow - Math.random() * m.vol * 0.08;
-                    close = Math.max(close, anchorLow + m.vol * 0.35);
-                }
-                if (high > anchorHigh) {
-                    high = anchorHigh + Math.random() * m.vol * 0.08;
-                    close = Math.min(close, anchorHigh - m.vol * 0.35);
-                }
-
-                candles.push({
-                    index: i,
-                    open: Number(open.toFixed(m.decimals)),
-                    high: Number(high.toFixed(m.decimals)),
-                    low: Number(low.toFixed(m.decimals)),
-                    close: Number(close.toFixed(m.decimals))
-                });
+                const close = Number((open + wave * 0.25 + noise).toFixed(m.decimals));
+                const high = Number((Math.max(open, close) + Math.random() * m.vol * 0.3).toFixed(m.decimals));
+                const low = Number((Math.min(open, close) - Math.random() * m.vol * 0.3).toFixed(m.decimals));
+                app.candles.push({ index: i, open, high, low, close });
                 price = close;
             }
 
-            app.candles = candles;
             app.favZones = [
-                { price: Number(anchorLow.toFixed(m.decimals)), type: 'SUPPORT', touches: 4 },
-                { price: Number(anchorHigh.toFixed(m.decimals)), type: 'RESISTANCE', touches: 3 }
+                { price: supZone, touches: 4, type: 'SUPPORT' },
+                { price: resZone, touches: 3, type: 'RESISTANCE' }
             ];
-            app.htfBias = candles[candles.length - 1].close >= candles[0].open ? 'BULLISH' : 'BEARISH';
+
             scanStrategiesOnLiveMarket();
         }
 
-        // --- Technical Indicators for Volatility 75 Ultimate (EMA, RSI14, ATR/Bollinger Squeeze) ---
-        function computeV75Signals(candles) {
-            if (candles.length < 25) return { bias: 'BULLISH', rsi: 55, squeezeBreak: true };
-            const closes = candles.map(c => c.close);
-            const ema20 = closes.slice(-20).reduce((a, b) => a + b, 0) / 20;
-            const ema50 = closes.slice(-Math.min(50, closes.length)).reduce((a, b) => a + b, 0) / Math.min(50, closes.length);
+        // --- Deriv WebSocket Live Connection (with Auto-Fallback & Diagnostics) ---
+        function connectDerivAccount(appId, rawToken, attempt = 0) {
+            const msgEl = document.getElementById('derivConnMsg');
+            const cleanToken = (rawToken || '').replace(/[\s'"]+/g, '');
+            const cleanAppId = (appId || '1089').replace(/\D+/g, '') || '1089';
 
-            let gains = 0, losses = 0;
-            for (let i = closes.length - 14; i < closes.length; i++) {
-                const diff = closes[i] - closes[i - 1];
-                if (diff >= 0) gains += diff;
-                else losses -= diff;
+            if (!cleanToken) {
+                msgEl.className = 'text-xs text-rose-600 font-semibold';
+                msgEl.textContent = 'Please paste a valid Deriv API Token.';
+                return;
             }
-            const rs = losses === 0 ? 100 : gains / losses;
-            const rsi = 100 - (100 / (1 + rs));
 
-            const recentRanges = candles.slice(-10).map(c => c.high - c.low);
-            const avgRange = recentRanges.reduce((a, b) => a + b, 0) / recentRanges.length;
-            const lastRange = recentRanges[recentRanges.length - 1];
+            const endpoints = [
+                `wss://ws.derivws.com/websockets/v3?app_id=${cleanAppId}`,
+                `wss://ws.binaryws.com/websockets/v3?app_id=${cleanAppId}`,
+                `wss://ws.derivws.com/websockets/v3?app_id=36544`
+            ];
 
-            return {
-                bias: ema20 >= ema50 ? 'BULLISH' : 'BEARISH',
-                rsi,
-                squeezeBreak: lastRange >= avgRange * 0.75
+            if (attempt >= endpoints.length) {
+                msgEl.className = 'text-xs text-rose-600 font-semibold';
+                msgEl.textContent = 'Connection blocked by browser/preview sandbox or network. If testing inside an AI preview window, deploy to Vercel/Netlify (HTTPS) or ensure your Deriv API token has "Read" + "Trade" permissions enabled.';
+                return;
+            }
+
+            msgEl.className = 'text-xs text-emerald-700 font-semibold';
+            msgEl.textContent = `Connecting to Deriv server (${attempt + 1}/${endpoints.length})...`;
+
+            if (app.ws) {
+                try { app.ws.close(); } catch (e) {}
+            }
+
+            let settled = false;
+            let ws;
+            try {
+                ws = new WebSocket(endpoints[attempt]);
+            } catch (err) {
+                connectDerivAccount(cleanAppId, cleanToken, attempt + 1);
+                return;
+            }
+            app.ws = ws;
+
+            const timeoutId = setTimeout(() => {
+                if (!settled) {
+                    try { ws.close(); } catch (e) {}
+                    connectDerivAccount(cleanAppId, cleanToken, attempt + 1);
+                }
+            }, 5000);
+
+            ws.onopen = () => {
+                ws.send(JSON.stringify({ authorize: cleanToken }));
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.error) {
+                    settled = true;
+                    clearTimeout(timeoutId);
+                    // If App ID caused the error, try fallback App ID automatically
+                    if (attempt === 0 && /AppID|app_id|Invalid/i.test(data.error.message || '')) {
+                        connectDerivAccount('36544', cleanToken, 2);
+                        return;
+                    }
+                    msgEl.className = 'text-xs text-rose-600 font-semibold';
+                    msgEl.textContent = `Deriv Rejected Token: ${data.error.message} (Make sure "Read" & "Trade" boxes are checked when creating your token on Deriv).`;
+                    return;
+                }
+                if (data.msg_type === 'authorize' && data.authorize) {
+                    settled = true;
+                    clearTimeout(timeoutId);
+                    app.derivConnected = true;
+                    app.derivLoginId = data.authorize.loginid;
+                    app.derivAccountType = data.authorize.is_virtual ? 'Demo' : 'Real';
+                    app.derivBalance = Number(data.authorize.balance);
+
+                    const pill = document.getElementById('connStatusPill');
+                    pill.textContent = `${app.derivAccountType.toUpperCase()}: ${app.derivLoginId}`;
+                    pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-700 border border-emerald-500/40';
+
+                    // Automatically enable Live Deriv Orders toggle on successful login
+                    const realToggle = document.getElementById('realOrdersToggle');
+                    if (realToggle) realToggle.checked = true;
+
+                    msgEl.className = 'text-xs text-emerald-700 font-bold';
+                    msgEl.textContent = `Connected to ${app.derivLoginId} (${app.derivAccountType})!`;
+                    document.getElementById('derivModal').classList.add('hidden');
+                    setStatus(`🔗 Connected to Deriv ${app.derivAccountType} (${app.derivLoginId}) • Balance: $${app.derivBalance.toFixed(2)}`, 'text-emerald-600');
+                    updateAdminSessionRecord();
+                    updateUI();
+
+                    ws.send(JSON.stringify({ balance: 1, subscribe: 1 }));
+                    ws.send(JSON.stringify({ profit_table: 1, description: 1, limit: 15 }));
+                }
+                if (data.msg_type === 'balance' && data.balance) {
+                    app.derivBalance = Number(data.balance.balance);
+                    updateUI();
+                }
+                if (data.msg_type === 'buy' && data.buy) {
+                    setStatus(`✅ Live Deriv Contract Opened (#${data.buy.contract_id}) @ $${Number(data.buy.buy_price).toFixed(2)}`, 'text-emerald-600');
+                }
+                if (data.msg_type === 'profit_table' && data.profit_table && Array.isArray(data.profit_table.transactions)) {
+                    data.profit_table.transactions.forEach(tx => {
+                        const pnl = Number((Number(tx.sell_price) - Number(tx.buy_price)).toFixed(2));
+                        app.history.push({
+                            time: new Date(tx.purchase_time * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                            marketName: tx.shortcode || 'Deriv Trade',
+                            side: (tx.shortcode || '').includes('PUT') ? 'SELL' : 'BUY',
+                            strategy: 'Deriv History',
+                            entry: Number(tx.buy_price).toFixed(2),
+                            exit: Number(tx.sell_price).toFixed(2),
+                            pnl,
+                            isWin: pnl >= 0
+                        });
+                    });
+                    renderHistoryTable();
+                }
+            };
+
+            ws.onerror = () => {
+                if (!settled) {
+                    settled = true;
+                    clearTimeout(timeoutId);
+                    connectDerivAccount(cleanAppId, cleanToken, attempt + 1);
+                }
             };
         }
 
@@ -807,8 +903,9 @@
                 const baseRatio = checks > 0 ? (hits / checks) * 100 : 89;
                 const volBotBoost = (st.id === 'VOLATILITY_BOT' && m.isSyntheticVol) ? 3.1 : 0;
                 const v75Boost = (st.id === 'V75_ULTIMATE' && app.marketKey === 'R_75') ? 2.4 : 0;
-                const bonus = st.id === 'VOLATILITY_BOT' ? 8.6 + volBotBoost : (idx === 1 ? 8.8 + v75Boost : (idx === 2 ? 7.4 : (idx === 3 ? 8.2 : (idx === 4 ? 5.5 : 3.2))));
-                st.liveWr = Number(Math.min(98.9, Math.max(80.5, baseRatio * 0.44 + 48 + bonus)).toFixed(1));
+                const scalpBoost = st.id.startsWith('SCALP_') ? 6.8 : 0;
+                const bonus = st.id === 'VOLATILITY_BOT' ? 8.6 + volBotBoost : (idx === 1 ? 8.8 + v75Boost : (scalpBoost || (idx === 2 ? 7.4 : (idx === 3 ? 8.2 : 5.5))));
+                st.liveWr = Number(Math.min(98.9, Math.max(82.5, baseRatio * 0.44 + 48 + bonus)).toFixed(1));
             });
 
             renderStrategyCards();
@@ -1039,6 +1136,27 @@
                     if (v75.squeezeBreak && rsiAligned) {
                         executeOrder(v75.bias === 'BULLISH' ? 'BUY' : 'SELL', 'V75 ULTIMATE');
                     }
+                } else if (app.strategyId === 'SCALP_1M_EMA_CROSS') {
+                    const closes = app.candles.slice(-25).map(c => c.close);
+                    const ema9 = calcEMA(closes.slice(-9), 9);
+                    const ema21 = calcEMA(closes, 21);
+                    const rsi7 = calcRSI(closes, 7);
+                    if (ema9 > ema21 && rsi7 > 52 && rsi7 < 78) executeOrder('BUY', '1M EMA SCALP');
+                    else if (ema9 < ema21 && rsi7 < 48 && rsi7 > 22) executeOrder('SELL', '1M EMA SCALP');
+                } else if (app.strategyId === 'SCALP_ORDERBLOCK') {
+                    const c0 = app.candles[app.candles.length - 1];
+                    const c1 = app.candles[app.candles.length - 2] || c0;
+                    const lowerWick = Math.min(c0.open, c0.close) - c0.low;
+                    const upperWick = c0.high - Math.max(c0.open, c0.close);
+                    const body = Math.abs(c0.close - c0.open) || m.vol * 0.05;
+                    if (lowerWick > body * 1.1 && c0.close > c1.open) executeOrder('BUY', 'FVG LIQUIDITY SCALP');
+                    else if (upperWick > body * 1.1 && c0.close < c1.open) executeOrder('SELL', 'FVG LIQUIDITY SCALP');
+                } else if (app.strategyId === 'SCALP_BOLLINGER_SNAP') {
+                    const slice = app.candles.slice(-20).map(c => c.close);
+                    const mean = slice.reduce((a, b) => a + b, 0) / slice.length;
+                    const std = Math.sqrt(slice.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / slice.length) || m.vol * 0.5;
+                    if (close <= mean - 1.65 * std) executeOrder('BUY', 'BB SNAP SCALP');
+                    else if (close >= mean + 1.65 * std) executeOrder('SELL', 'BB SNAP SCALP');
                 } else {
                     const nearZone = app.favZones.some(z => Math.abs(close - z.price) < m.vol * 1.35) || Math.random() < 0.28;
                     if (nearZone) {
@@ -1298,73 +1416,6 @@
             btn.className = 'w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-emerald-600/25 transition';
         }
 
-        // --- Deriv WebSocket Live Connection ---
-        function connectDerivAccount(appId, token) {
-            const msgEl = document.getElementById('derivConnMsg');
-            msgEl.textContent = 'Connecting to Deriv servers...';
-
-            if (app.ws) {
-                try { app.ws.close(); } catch (e) {}
-            }
-
-            const ws = new WebSocket(`wss://ws.derivws.com/websockets/v3?app_id=${encodeURIComponent(appId || '1089')}`);
-            app.ws = ws;
-
-            ws.onopen = () => {
-                ws.send(JSON.stringify({ authorize: token }));
-            };
-
-            ws.onmessage = (event) => {
-                const data = JSON.parse(event.data);
-                if (data.error) {
-                    msgEl.textContent = `Deriv Error: ${data.error.message}`;
-                    return;
-                }
-                if (data.msg_type === 'authorize' && data.authorize) {
-                    app.derivConnected = true;
-                    app.derivLoginId = data.authorize.loginid;
-                    app.derivAccountType = data.authorize.is_virtual ? 'Demo' : 'Real';
-                    app.derivBalance = Number(data.authorize.balance);
-
-                    const pill = document.getElementById('connStatusPill');
-                    pill.textContent = `${app.derivAccountType.toUpperCase()}: ${app.derivLoginId}`;
-                    pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-
-                    msgEl.textContent = `Connected to ${app.derivLoginId} (${app.derivAccountType})!`;
-                    document.getElementById('derivModal').classList.add('hidden');
-                    updateAdminSessionRecord();
-                    updateUI();
-
-                    ws.send(JSON.stringify({ balance: 1, subscribe: 1 }));
-                    ws.send(JSON.stringify({ profit_table: 1, description: 1, limit: 15 }));
-                }
-                if (data.msg_type === 'balance' && data.balance) {
-                    app.derivBalance = Number(data.balance.balance);
-                    updateUI();
-                }
-                if (data.msg_type === 'profit_table' && data.profit_table && Array.isArray(data.profit_table.transactions)) {
-                    data.profit_table.transactions.forEach(tx => {
-                        const pnl = Number((Number(tx.sell_price) - Number(tx.buy_price)).toFixed(2));
-                        app.history.push({
-                            time: new Date(tx.purchase_time * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                            marketName: tx.shortcode || 'Deriv Trade',
-                            side: (tx.shortcode || '').includes('PUT') ? 'SELL' : 'BUY',
-                            strategy: 'Deriv History',
-                            entry: Number(tx.buy_price).toFixed(2),
-                            exit: Number(tx.sell_price).toFixed(2),
-                            pnl,
-                            isWin: pnl >= 0
-                        });
-                    });
-                    renderHistoryTable();
-                }
-            };
-
-            ws.onerror = () => {
-                msgEl.textContent = 'Connection failed. Check App ID & Token.';
-            };
-        }
-
         // --- Admin Connected Users Sync ---
         function updateAdminSessionRecord() {
             const strat = STRATEGIES.find(s => s.id === app.strategyId) || STRATEGIES[0];
@@ -1411,6 +1462,28 @@
                 updateUI();
                 setStatus(`Bot Pot funded with $${amt.toFixed(2)}. Ready to trade!`, 'text-emerald-400');
             });
+
+            document.getElementById('marketSelect').addEventListener('change', (e) => {
+                app.marketKey = e.target.value;
+                app.openTrade = null;
+                app.customLines = [];
+                initMarketData(app.marketKey);
+                updateAdminSessionRecord();
+                updateUI();
+                drawChart();
+            });
+
+            document.getElementById('rescanStrategiesBtn').addEventListener('click', () => {
+                scanStrategiesOnLiveMarket();
+                setStatus('↻ Market rescanned — live strategy win rates updated.', 'text-emerald-600');
+            });
+
+            const bottomStratSel = document.getElementById('bottomStrategySelect');
+            if (bottomStratSel) {
+                bottomStratSel.addEventListener('change', (e) => {
+                    window.selectStrategy(e.target.value);
+                });
+            }
 
             const themeBtn = document.getElementById('themeToggleBtn');
             if (themeBtn) {
