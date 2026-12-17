@@ -198,7 +198,7 @@
                             <optgroup label="Metals & Commodities">
                                 <option value="XAUUSD">Gold (XAU/USD)</option>
                                 <option value="XAGUSD">Silver (XAG/USD)</option>
-                                <option value="USOIL">WTI Crude Oil (US Oil)</option>
+                                <option value="USOIL">Crude Oil (Brent)</option>
                             </optgroup>
                             <optgroup label="Forex Majors & Crosses">
                                 <option value="EURUSD">EUR/USD</option>
@@ -222,6 +222,12 @@
                                 <option value="SOLUSD">Solana (SOL/USD)</option>
                             </optgroup>
                         </select>
+                        <label for="speedSelect" class="block text-[11px] font-semibold text-emerald-900 mb-1 mt-2">Speed</label>
+                        <select id="speedSelect" class="w-full bg-emerald-50/70 border border-emerald-300 rounded-xl px-2.5 py-2 text-xs sm:text-sm font-mono font-semibold text-emerald-950 focus:outline-none focus:border-emerald-600">
+                            <option value="normal" selected>Normal (1-min candles)</option>
+                            <option value="fast">Fast (15-sec candles)</option>
+                            <option value="veryfast">Very fast (10-sec candles)</option>
+                        </select>
                     </div>
                 </div>
             </div>
@@ -229,9 +235,9 @@
             <!-- STEP 2: AI Strategy Selector with Live Market Win-Rate Scan -->
             <div class="bg-white border border-emerald-200 rounded-2xl p-4 space-y-2.5 shadow-md">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700">🏺 Step 2 • AI Strategy (Live Scan)</span>
+                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700">🏺 Step 2 • Strategy (Backtest on this market)</span>
                     <button id="rescanStrategiesBtn" type="button" class="text-[11px] font-mono font-bold text-emerald-600 hover:text-emerald-800 underline">
-                        ↻ Scan Market
+                        ↻ Re-run Backtest
                     </button>
                 </div>
 
@@ -270,6 +276,26 @@
                         <label for="multInput" class="block text-[10px] font-mono font-bold text-slate-600 mb-1">Multiplier (live)</label>
                         <input id="multInput" type="number" step="1" min="1" value="100" list="multList" class="w-full bg-emerald-50/70 border border-emerald-300 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-emerald-950 focus:outline-none focus:border-emerald-600">
                         <datalist id="multList"></datalist>
+                    </div>
+                </div>
+
+                <!-- Safety limits (protect a small account) -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div>
+                        <label for="cooldownSecInput" class="block text-[10px] font-mono font-semibold text-slate-600 mb-1">Pause between trades (sec)</label>
+                        <input id="cooldownSecInput" type="number" step="5" min="0" value="60" class="w-full bg-emerald-50/70 border border-emerald-300 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-emerald-950 focus:outline-none focus:border-emerald-600">
+                    </div>
+                    <div>
+                        <label for="lossStreakStopInput" class="block text-[10px] font-mono font-semibold text-slate-600 mb-1">Stop after losses in a row</label>
+                        <input id="lossStreakStopInput" type="number" step="1" min="1" value="3" class="w-full bg-emerald-50/70 border border-emerald-300 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-emerald-950 focus:outline-none focus:border-emerald-600">
+                    </div>
+                    <div>
+                        <label for="maxTradesDayInput" class="block text-[10px] font-mono font-semibold text-slate-600 mb-1">Max trades per day</label>
+                        <input id="maxTradesDayInput" type="number" step="1" min="1" value="20" class="w-full bg-emerald-50/70 border border-emerald-300 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-emerald-950 focus:outline-none focus:border-emerald-600">
+                    </div>
+                    <div>
+                        <label for="dailyLossInput" class="block text-[10px] font-mono font-semibold text-rose-700 mb-1">Daily loss limit ($)</label>
+                        <input id="dailyLossInput" type="number" step="0.5" min="0.5" value="3" class="w-full bg-emerald-50/70 border border-rose-300 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-rose-800 focus:outline-none focus:border-rose-500">
                     </div>
                 </div>
 
@@ -518,7 +544,7 @@
             // Metals & Commodities
             XAUUSD:    { name: 'Gold (XAU/USD)', symbol: 'frxXAUUSD', base: 2742.50, vol: 3.4, decimals: 2 },
             XAGUSD:    { name: 'Silver (XAG/USD)', symbol: 'frxXAGUSD', base: 31.85, vol: 0.12, decimals: 3 },
-            USOIL:     { name: 'WTI Crude Oil (US Oil)', symbol: 'frxBROUSD', base: 71.40, vol: 0.35, decimals: 2 },
+            USOIL:     { name: 'Crude Oil (Brent)', symbol: 'frxBROUSD', base: 71.40, vol: 0.35, decimals: 2 },
 
             // Forex Majors & Crosses
             EURUSD:    { name: 'EUR/USD', symbol: 'frxEURUSD', base: 1.0865, vol: 0.0014, decimals: 5 },
@@ -541,6 +567,91 @@
             ETHUSD:    { name: 'Ethereum (ETH/USD)', symbol: 'cryETHUSD', base: 3340.0, vol: 14.5, decimals: 2 },
             SOLUSD:    { name: 'Solana (SOL/USD)', symbol: 'crySOLUSD', base: 214.50, vol: 2.1, decimals: 2 }
         };
+
+        // ======== Which strategy works on which kind of market ========
+        // groups: v75 = Volatility 75 only | volatility = all Volatility indices | real = forex, gold, oil, stock indices, crypto | all = any market
+        const STRATEGY_MARKETS = {
+            V75_ULTIMATE: ['v75'],
+            VOLATILITY_BOT: ['volatility'],
+            SCALP_STREAK: ['volatility'],
+            SCALP_1M_EMA_CROSS: ['volatility'],
+            SCALP_ORDERBLOCK: ['volatility'],
+            SCALP_BOLLINGER_SNAP: ['volatility'],
+            HTF_SNIPER: ['all'],
+            TREND_RIDER: ['all'],
+            ULTIMATE: ['real'],
+            SMC_GLOBAL: ['real']
+        };
+        const STRATEGY_FOR = { v75: 'Volatility 75 only', volatility: 'Volatility indices', real: 'Forex, gold & other real markets (news-aware)', all: 'Any market' };
+
+        function isRealMarket(key) { return /^(frx|OTC_|cry)/.test(MARKETS[key].symbol); }
+        function marketGroups(key) {
+            const m = MARKETS[key], g = ['all'];
+            if (m.isSyntheticVol) { g.push('volatility'); if (key === 'R_75' || key === '1HZ75V') g.push('v75'); }
+            else if (isRealMarket(key)) g.push('real');
+            return g;
+        }
+        function strategyApplies(id, key) {
+            const need = STRATEGY_MARKETS[id] || ['all'], have = marketGroups(key);
+            return need.some(n => have.includes(n));
+        }
+        function visibleStrategies() { return STRATEGIES.filter(s => strategyApplies(s.id, app.marketKey)); }
+        function ensureStrategyFits() {
+            if (strategyApplies(app.strategyId, app.marketKey)) return;
+            const prefer = ['V75_ULTIMATE', 'VOLATILITY_BOT', 'ULTIMATE', 'SMC_GLOBAL', 'HTF_SNIPER'];
+            const nextId = prefer.find(id => strategyApplies(id, app.marketKey)) || visibleStrategies()[0].id;
+            const oldName = (STRATEGIES.find(x => x.id === app.strategyId) || {}).name || 'That strategy';
+            const nextName = STRATEGIES.find(x => x.id === nextId).name;
+            app.strategyId = nextId;
+            const msg = oldName.replace(/^[^\w]+/, '') + ' is not built for ' + MARKETS[app.marketKey].name + '. Switched to ' + nextName.replace(/^[^\w]+/, '') + '.';
+            if (app.isRunning) stopBot(msg + ' Press Start to continue.'); else setStatus(msg, 'text-amber-300');
+        }
+
+        // Currencies whose news moves this market
+        function marketCurrencies(key) {
+            const sym = MARKETS[key].symbol;
+            if (sym.startsWith('frx')) {
+                const p = sym.slice(3), out = [];
+                [p.slice(0, 3), p.slice(3, 6)].forEach(c => { if (c && !['XAU', 'XAG', 'BRO', 'XPD', 'XPT'].includes(c)) out.push(c); });
+                return out.length ? out : ['USD'];
+            }
+            if (sym === 'OTC_GDAXI') return ['EUR'];
+            return ['USD'];   // US stock indices and crypto
+        }
+
+        // ======== News awareness (real-world markets only) ========
+        // Real economic calendar (ForexFactory data via a free public feed). High-impact releases pause new entries
+        // 15 minutes before and after, and any sudden price spike pauses new entries for 5 minutes.
+        const NEWS_URL = 'https://nfs.faireconomy.media/ff_calendar_thisweek.json';
+        const NEWS_WINDOW_MIN = 15;
+        async function loadNews() {
+            if (app.news.loading) return;
+            app.news.loading = true;
+            try {
+                const r = await fetch(NEWS_URL, { cache: 'no-store' });
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                const list = await r.json();
+                if (!Array.isArray(list)) throw new Error('unexpected format');
+                app.news.events = list.map(e => ({ title: String(e.title || ''), cur: String(e.country || '').toUpperCase(), impact: e.impact, t: new Date(e.date).getTime() })).filter(e => isFinite(e.t));
+                app.news.ok = true; app.news.err = ''; app.news.fetchedAt = Date.now();
+            } catch (e) {
+                app.news.ok = false; app.news.err = e.message; app.news.fetchedAt = Date.now() - 50 * 60000;   // retry in 10 minutes
+            } finally {
+                app.news.loading = false;
+                renderStrategyCards();
+            }
+        }
+        function newsBlockReason(key) {
+            if (!isRealMarket(key)) return '';
+            const now = Date.now();
+            if (now < app.spikeUntil) return 'Sudden price spike (possible news): new trades paused for a few minutes.';
+            if (app.news.ok !== true) return '';
+            const cur = marketCurrencies(key), w = NEWS_WINDOW_MIN * 60000;
+            const hit = app.news.events.find(e => e.impact === 'High' && cur.includes(e.cur) && Math.abs(now - e.t) <= w);
+            if (!hit) return '';
+            return 'High-impact news: ' + hit.cur + ' ' + hit.title + ' (' + (hit.t > now ? 'in ' + Math.ceil((hit.t - now) / 60000) + ' min' : Math.floor((now - hit.t) / 60000) + ' min ago') + '). New trades paused.';
+        }
+
 
         const STRATEGIES = [
             {
@@ -624,7 +735,9 @@
             derivAccountType: 'None',
             streakCount: 0,
             ws: null,
-            dataWs: null, dataReady: false, pendingReq: new Map(), reqSeq: 1, liveTrades: {}, derivCurrency: 'USD', tf: { m5: [], h1: [], h4: [] }, warnedNoTf: false,
+            dataWs: null, dataReady: false, pendingReq: new Map(), reqSeq: 1, liveTrades: {}, derivCurrency: 'USD', tf: { m5: [], h1: [], h4: [] }, warnedNoTf: false, bt: null, btRunning: false, btData: null, speed: 'normal', candleSec: 60,
+            risk: { day: '', live: { trades: 0, pnl: 0, lossStreak: 0, lastCloseAt: 0 }, sim: { trades: 0, pnl: 0, lossStreak: 0, lastCloseAt: 0 } }, riskLoaded: false,
+            news: { events: [], fetchedAt: 0, ok: null, loading: false, err: '' }, spikeUntil: 0, newsNotified: '', lastTickAt: 0, closedNotified: false,
             adminLoggedIn: false,
             connectedUsers: [
                 { id: 'NOT CONNECTED', type: 'None', market: '-', strategy: '-', balance: '$0.00' }
@@ -842,10 +955,47 @@
 
         // --- REAL market data: Deriv public WebSocket (real 1-minute candles + live ticks) ---
         const DERIV_PUBLIC_WS = 'wss://api.derivws.com/trading/v1/options/ws/public';
-        const CANDLE_SECONDS = 60;
         let marketFeedSeq = 0;
         const TF_SECONDS = { m5: 300, h1: 3600, h4: 14400 };
         const TF_COUNT = { m5: 120, h1: 260, h4: 90 };
+        // Speed profiles: base candle size + the three timeframes the strategies call M5 / H1 / H4.
+        const SPEED_PROFILES = {
+            normal:   { label: 'Normal',    base: 60, tf: { m5: 300, h1: 3600, h4: 14400 }, names: { m5: 'M5', h1: 'H1', h4: 'H4' } },
+            fast:     { label: 'Fast',      base: 15, tf: { m5: 60,  h1: 900,  h4: 3600 },  names: { m5: 'M1', h1: 'M15', h4: 'H1' } },
+            veryfast: { label: 'Very fast', base: 10, tf: { m5: 60,  h1: 300,  h4: 900 },   names: { m5: 'M1', h1: 'M5', h4: 'M15' } }
+        };
+        function applySpeed(key) {
+            app.speed = SPEED_PROFILES[key] ? key : 'normal';
+            const p = SPEED_PROFILES[app.speed];
+            app.candleSec = p.base;
+            Object.assign(TF_SECONDS, p.tf);
+        }
+        function spanText(sec) { return sec >= 129600 ? (sec / 86400).toFixed(1) + ' days' : (sec / 3600).toFixed(1) + ' hours'; }
+
+        // Real ticks -> candles of any size (Deriv candles start at 1 minute, so faster candles are built from real ticks)
+        async function fetchTicks(ws, symbol, pages) {
+            let end = 'latest', ticks = [];
+            for (let p = 0; p < pages; p++) {
+                const r = await feedRequest(ws, { ticks_history: symbol, style: 'ticks', count: 5000, end });
+                const h = r && r.history;
+                if (!h || !Array.isArray(h.prices) || !Array.isArray(h.times)) throw new Error('Unexpected tick history format from Deriv');
+                if (!h.prices.length) break;
+                const chunk = h.prices.map((x, i) => ({ t: Number(h.times[i]), p: Number(x) }));
+                ticks = chunk.concat(ticks);
+                if (chunk.length < 5000) break;
+                end = chunk[0].t - 1;
+            }
+            return ticks;
+        }
+        function ticksToCandles(ticks, base) {
+            const out = []; let cur = null;
+            ticks.forEach(k => {
+                const b = Math.floor(k.t / base) * base;
+                if (!cur || cur.time !== b) { cur = { time: b, open: k.p, high: k.p, low: k.p, close: k.p }; out.push(cur); }
+                else { cur.close = k.p; if (k.p > cur.high) cur.high = k.p; if (k.p < cur.low) cur.low = k.p; }
+            });
+            return out;
+        }
 
         function updateTimeframes(price, epoch) {
             Object.keys(TF_SECONDS).forEach(k => {
@@ -889,6 +1039,7 @@
         }
 
         function initMarketData(marketKey) {
+            applySpeed(document.getElementById('speedSelect') ? document.getElementById('speedSelect').value : 'normal');
             if (!MARKETS[marketKey]) {
                 app.marketKey = 'R_75';
                 marketKey = 'R_75';
@@ -928,7 +1079,7 @@
             const list = hist && hist.candles;
             if (!Array.isArray(list) || !list.length) throw new Error('No price history returned for ' + m.symbol);
             const cs = list.slice(-95).map((c, i) => ({
-                index: i, time: Number(c.epoch), open: Number(c.open), high: Number(c.high), low: Number(c.low), close: Number(c.close)
+                index: i, time: Number(c.epoch != null ? c.epoch : c.time), open: Number(c.open), high: Number(c.high), low: Number(c.low), close: Number(c.close)
             }));
             app.candles = cs;
             m.base = cs[cs.length - 1].close;
@@ -985,7 +1136,9 @@
                     setStatus('Market feed disconnected. Reconnecting in 3 seconds...', 'text-rose-400');
                     setTimeout(() => { if (seq === marketFeedSeq) connectMarketData(app.marketKey); }, 3000);
                 };
-                const hist = await feedRequest(ws, { ticks_history: m.symbol, style: 'candles', granularity: CANDLE_SECONDS, count: 95, end: 'latest' });
+                const hist = app.candleSec >= 60
+                    ? await feedRequest(ws, { ticks_history: m.symbol, style: 'candles', granularity: app.candleSec, count: 95, end: 'latest' })
+                    : { candles: ticksToCandles(await fetchTicks(ws, m.symbol, 1), app.candleSec) };
                 if (seq !== marketFeedSeq) return;
                 loadRealHistory(m, hist);
                 for (const k of Object.keys(TF_SECONDS)) {
@@ -1005,11 +1158,186 @@
                 if (first && first.tick) onRealTick(Number(first.tick.quote), Number(first.tick.epoch));
                 setStatus('Live ' + m.name + ' feed connected (real Deriv prices).', 'text-emerald-400');
                 loadMultipliers(ws, m);
+                if (isRealMarket(marketKey) && Date.now() - app.news.fetchedAt > 3600000) loadNews();
+                setTimeout(() => { if (seq === marketFeedSeq) runBacktest(false); }, 800);
             } catch (e) {
                 if (seq === marketFeedSeq) {
                     app.dataReady = false;
                     setStatus('Market data error for ' + m.name + ': ' + e.message, 'text-rose-400');
                 }
+            }
+        }
+
+        // ======== BACKTEST: replay every strategy over REAL past Deriv prices for the selected market ========
+        const BT_WARMUP = 300;
+        const BT_TICK_PAGES = 8;
+        let btSeq = 0, btTimer = null;
+
+        function openFeedSocket() {
+            return new Promise((resolve, reject) => {
+                const ws = new WebSocket(DERIV_PUBLIC_WS);
+                ws._p = new Map();
+                const t = setTimeout(() => reject(new Error('History connection timed out')), 10000);
+                ws.onopen = () => { clearTimeout(t); resolve(ws); };
+                ws.onerror = () => { clearTimeout(t); reject(new Error('History connection failed')); };
+                ws.onmessage = (ev) => {
+                    let d; try { d = JSON.parse(ev.data); } catch (e) { return; }
+                    const p = d.req_id != null ? ws._p.get(d.req_id) : null;
+                    if (!p) return;
+                    ws._p.delete(d.req_id); clearTimeout(p.timer);
+                    if (d.error) p.reject(new Error(d.error.message || d.error.code || 'Deriv error')); else p.resolve(d);
+                };
+            });
+        }
+
+        async function fetchHistory(ws, symbol, gran, wanted) {
+            let lastErr = null;
+            for (const n of [wanted, Math.floor(wanted / 2), 1000]) {
+                try {
+                    const r = await feedRequest(ws, { ticks_history: symbol, style: 'candles', granularity: gran, count: n, end: 'latest' });
+                    const list = (r.candles || []).map(c => ({ time: Number(c.epoch), open: Number(c.open), high: Number(c.high), low: Number(c.low), close: Number(c.close) }));
+                    if (list.length) return list;
+                } catch (e) { lastErr = e; }
+            }
+            if (lastErr) throw lastErr;
+            return [];
+        }
+
+        // candles of each timeframe exactly as they looked at the end of 1-minute candle t (no peeking at the future)
+        function snapshotTf(data, ptr, m1, t) {
+            const tNow = m1[t].time + (data.base || 60), out = {};
+            Object.keys(TF_SECONDS).forEach(k => {
+                const g = TF_SECONDS[k], arr = data.tf[k];
+                if (!arr.length) { out[k] = []; return; }
+                while (ptr[k] < arr.length && arr[ptr[k]].time + g <= tNow) ptr[k]++;
+                const closed = arr.slice(Math.max(0, ptr[k] - (TF_COUNT[k] - 1)), ptr[k]);
+                const bucket = Math.floor(m1[t].time / g) * g;
+                let a = t; while (a > 0 && m1[a - 1].time >= bucket) a--;
+                let hi = -Infinity, lo = Infinity;
+                for (let i = a; i <= t; i++) { if (m1[i].high > hi) hi = m1[i].high; if (m1[i].low < lo) lo = m1[i].low; }
+                closed.push({ time: bucket, open: m1[a].open, high: hi, low: lo, close: m1[t].close });
+                out[k] = closed;
+            });
+            return out;
+        }
+
+        async function backtestOne(st, data, P, m, guardOn, isCancelled) {
+            const m1 = data.m1;
+            const res = { trades: 0, wins: 0, net: 0, maxLoseStreak: 0, maxDrawdown: 0, untestable: false };
+            const ptr = { m5: 0, h1: 0, h4: 0 };
+            let t = BT_WARMUP, loseStreak = 0, equity = 0, peak = 0;
+            while (t < m1.length - 1) {
+                // One synchronous chunk: the live bot's data is swapped out and put back before we yield,
+                // so incoming live ticks are never mixed with history.
+                const saved = { candles: app.candles, tf: app.tf, fav: app.favZones, bias: app.htfBias, vol: m.vol };
+                let stop = false;
+                try {
+                    for (let n = 0; n < 100 && t < m1.length - 1; n++) {
+                        const c = m1[t];
+                        app.candles = m1.slice(t - 94, t + 1).map((x, i) => ({ index: i, time: x.time, open: x.open, high: x.high, low: x.low, close: x.close }));
+                        app.tf = snapshotTf(data, ptr, m1, t);
+                        const rr = app.candles.slice(-60).map(x => x.high - x.low).filter(x => x > 0);
+                        if (rr.length) m.vol = rr.reduce((a, b) => a + b, 0) / rr.length;
+                        const rs = app.candles.slice(-31, -1).map(x => x.high - x.low);
+                        const avgR = rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : 0;
+                        const curR = app.candles[app.candles.length - 1].high - app.candles[app.candles.length - 1].low;
+                        const spikeNow = avgR > 0 && curR > 3 * avgR;
+                        if (guardOn && spikeNow) { t++; continue; }
+                        updateMarketContext(st.id);
+                        const sig = strategySignal(st.id, c.close, spikeNow);
+                        if (sig && sig.noData) { res.untestable = true; stop = true; break; }
+                        if (!sig) { t++; continue; }
+
+                        const side = sig.side, entry = c.close;
+                        const tpMove = entry * P.tp / (P.stake * P.mult), slMove = entry * P.sl / (P.stake * P.mult);
+                        const tpPx = side === 'BUY' ? entry + tpMove : entry - tpMove;
+                        const slPx = side === 'BUY' ? entry - slMove : entry + slMove;
+                        let exit = -1, win = false;
+                        for (let j = t + 1; j < m1.length; j++) {
+                            const b = m1[j];
+                            const hitSl = side === 'BUY' ? b.low <= slPx : b.high >= slPx;
+                            const hitTp = side === 'BUY' ? b.high >= tpPx : b.low <= tpPx;
+                            if (hitSl) { exit = j; win = false; break; }     // both in one minute = loss (conservative)
+                            if (hitTp) { exit = j; win = true; break; }
+                        }
+                        if (exit < 0) { stop = true; break; }                // still open when history ends: not counted
+                        const pnl = win ? P.tp : -P.sl;
+                        res.trades++; if (win) res.wins++;
+                        res.net = Number((res.net + pnl).toFixed(2));
+                        equity += pnl; if (equity > peak) peak = equity;
+                        res.maxDrawdown = Math.max(res.maxDrawdown, Number((peak - equity).toFixed(2)));
+                        loseStreak = win ? 0 : loseStreak + 1;
+                        if (loseStreak > res.maxLoseStreak) res.maxLoseStreak = loseStreak;
+                        t = exit + 1;
+                    }
+                } finally {
+                    app.candles = saved.candles; app.tf = saved.tf; app.favZones = saved.fav; app.htfBias = saved.bias; m.vol = saved.vol;
+                }
+                if (stop) break;
+                await new Promise(r => setTimeout(r, 0));
+                if (isCancelled()) return null;
+            }
+            return res;
+        }
+
+        async function runBacktest(forceDownload) {
+            if (app.btRunning) return;
+            const marketKey = app.marketKey, m = MARKETS[marketKey], seq = ++btSeq;
+            const P = {
+                stake: Number(document.getElementById('stakeInput').value) || 1,
+                mult: Math.max(1, Number(document.getElementById('multInput').value) || 100),
+                tp: Number(document.getElementById('tpDollarInput').value) || 1,
+                sl: Number(document.getElementById('slDollarInput').value) || 1
+            };
+            const isCancelled = () => seq !== btSeq || app.marketKey !== marketKey;
+            app.btRunning = true;
+            renderStrategyCards();
+            let ws = null;
+            try {
+                let data = app.btData;
+                if (forceDownload || !data || data.market !== marketKey || data.speed !== app.speed || Date.now() - data.at > 15 * 60000) {
+                    setStatus('Backtest: downloading real ' + m.name + ' price history from Deriv...', 'text-amber-300');
+                    ws = await openFeedSocket();
+                    let m1;
+                    if (app.candleSec >= 60) m1 = await fetchHistory(ws, m.symbol, app.candleSec, 5000);
+                    else m1 = ticksToCandles(await fetchTicks(ws, m.symbol, BT_TICK_PAGES), app.candleSec).slice(-6000);
+                    const tf = { m5: [], h1: [], h4: [] };
+                    const want = { m5: 1500, h1: 1000, h4: 400 };
+                    for (const k of Object.keys(tf)) {
+                        try { tf[k] = await fetchHistory(ws, m.symbol, TF_SECONDS[k], want[k]); } catch (e) { tf[k] = []; }
+                    }
+                    try { ws.close(); } catch (e) {}
+                    data = app.btData = { market: marketKey, at: Date.now(), m1, tf, speed: app.speed, base: app.candleSec };
+                }
+                if (isCancelled()) return;
+                if (data.m1.length < BT_WARMUP + 200) throw new Error('Not enough real history returned for ' + m.name + ' (' + data.m1.length + ' candles).');
+                const guardOn = document.getElementById('marketGuardToggle').checked;
+                const results = {};
+                const mine = visibleStrategies();
+                for (let i = 0; i < mine.length; i++) {
+                    const st = mine[i];
+                    setStatus('Backtest ' + (i + 1) + '/' + mine.length + ': ' + st.name.replace(/^[^\w]+/, '') + ' on real ' + m.name + ' data...', 'text-amber-300');
+                    const r = await backtestOne(st, data, P, m, guardOn, isCancelled);
+                    if (r === null) return;
+                    results[st.id] = r;
+                }
+                const from = data.m1[BT_WARMUP].time, to = data.m1[data.m1.length - 1].time;
+                app.bt = { market: marketKey, params: P, results, from, to, base: data.base, speed: data.speed, days: Number(((to - from) / 86400).toFixed(1)) };
+                scanStrategiesOnLiveMarket();
+                const rows = STRATEGIES.map(st => ({ st, r: results[st.id] })).filter(x => x.r && !x.r.untestable && x.r.trades >= 20);
+                const prof = rows.filter(x => x.r.net > 0).sort((a, b) => b.r.net - a.r.net);
+                if (prof.length) {
+                    const b = prof[0];
+                    setStatus('Backtest done (' + spanText(to - from) + ' of real ' + m.name + '). Best here: ' + b.st.name.replace(/^[^\w]+/, '') + ', ' + (b.r.wins / b.r.trades * 100).toFixed(1) + '% win rate, net +$' + b.r.net.toFixed(2) + ' over ' + b.r.trades + ' trades. Past results do not guarantee future results.', 'text-emerald-600');
+                } else {
+                    setStatus('Backtest done (' + spanText(to - from) + ' of real ' + m.name + '): no strategy was profitable with your Stake / Multiplier / TP / SL. Try another market or different TP and SL before trading live.', 'text-amber-500');
+                }
+            } catch (e) {
+                if (ws) { try { ws.close(); } catch (x) {} }
+                setStatus('Backtest failed: ' + e.message, 'text-rose-400');
+            } finally {
+                app.btRunning = false;
+                renderStrategyCards();
             }
         }
 
@@ -1188,47 +1516,69 @@
         }
 
         // --- Live Market Win-Rate Scanner for Every Strategy ---
-        function scanStrategiesOnLiveMarket() {
+        function updateMarketContext(strategyId) {
             const m = MARKETS[app.marketKey];
             app.favZones = computeRealZones(m);
             const recent = app.candles.slice(-40);
-            const v75Info = computeV75Signals(app.candles);
             const h1c = app.tf.h1.map(x => x.close);
-            app.htfBias = app.strategyId === 'V75_ULTIMATE'
-                ? v75Info.bias
+            app.htfBias = strategyId === 'V75_ULTIMATE'
+                ? computeV75Signals(app.candles).bias
                 : (h1c.length >= 60
                     ? (h1c[h1c.length - 1] >= calcEMA(h1c, 50) ? 'BULLISH' : 'BEARISH')
                     : (recent[recent.length - 1].close >= recent[0].open ? 'BULLISH' : 'BEARISH'));
+        }
 
-            // Win rate = this bot's own recorded results (simulated + live), never an invented number
-            STRATEGIES.forEach((st) => {
-                const nm = st.name.replace(/^[^\w]+/, '');
-                const rows = app.history.filter(h => h.strategy === nm);
-                st.trades = rows.length;
-                st.liveWr = rows.length ? Number((rows.filter(h => h.isWin).length / rows.length * 100).toFixed(1)) : null;
-            });
+        function scanStrategiesOnLiveMarket() {
+            updateMarketContext(app.strategyId);
 
             renderStrategyCards();
         }
 
-        function wrText(st) { return st.liveWr == null ? 'no trades yet' : st.liveWr + '% (' + st.trades + ')'; }
+        function btInfo(st) {
+            const r = (app.bt && app.bt.market === app.marketKey) ? app.bt.results[st.id] : null;
+            if (!r) return { txt: app.btRunning ? 'testing...' : 'not tested', cls: 'bg-emerald-200 text-emerald-900', sub: '' };
+            if (r.untestable) return { txt: 'no data', cls: 'bg-slate-200 text-slate-700', sub: 'needs history Deriv lacks for this market' };
+            if (!r.trades) return { txt: 'no setups', cls: 'bg-emerald-200 text-emerald-900', sub: 'never triggered in this period' };
+            const wr = (r.wins / r.trades * 100).toFixed(1);
+            const cls = r.net > 0 ? (r.trades >= 30 ? 'bg-emerald-600 text-white' : 'bg-amber-200 text-amber-900') : 'bg-rose-200 text-rose-900';
+            const sub = r.trades + ' trades · net ' + (r.net >= 0 ? '+' : '-') + '$' + Math.abs(r.net).toFixed(2) + ' · worst streak ' + r.maxLoseStreak + 'L' + (r.trades < 30 ? ' · few trades' : '');
+            return { txt: wr + '%', cls, sub };
+        }
+
+        function wrText(st) { return btInfo(st).txt; }
 
         function renderStrategyCards() {
             const list = document.getElementById('strategyCardsList');
             const bottomSel = document.getElementById('bottomStrategySelect');
             if (bottomSel) {
-                bottomSel.innerHTML = STRATEGIES.map(s =>
+                bottomSel.innerHTML = visibleStrategies().map(s =>
                     `<option value="${s.id}" ${s.id === app.strategyId ? 'selected' : ''}>${s.name} (${wrText(s)})</option>`
                 ).join('');
             }
             const activeObj = STRATEGIES.find(s => s.id === app.strategyId) || STRATEGIES[0];
             const bottomBadge = document.getElementById('bottomStrategyWinBadge');
             if (bottomBadge && activeObj) {
-                bottomBadge.textContent = `${wrText(activeObj)} REAL WIN RATE`;
+                bottomBadge.textContent = `${wrText(activeObj)} BACKTEST WIN RATE`;
             }
             if (!list) return;
-            list.innerHTML = STRATEGIES.map(st => {
+            const bt = app.bt && app.bt.market === app.marketKey ? app.bt : null;
+            const note = `<div class="text-[10px] font-mono text-slate-500 leading-snug pt-1">${bt
+                ? `Backtest: each strategy replayed on the last ${spanText(bt.to - bt.from)} of real ${MARKETS[app.marketKey].name} prices, using your Stake $${bt.params.stake}, x${bt.params.mult}, TP $${bt.params.tp}, SL $${bt.params.sl}. One decision per ${bt.base}-second candle, no fees. If TP and SL are both touched in the same candle it counts as a loss. Past results do not guarantee future results.`
+                : 'Backtest results appear here once real market history has been downloaded.'}</div>`;
+            let newsNote = '';
+            if (isRealMarket(app.marketKey)) {
+                const hi = app.news.events.filter(e => e.impact === 'High').length;
+                newsNote = `<div class="text-[10px] font-mono text-amber-700 leading-snug">News pause: ${
+                    app.news.ok === true
+                        ? `ON. ${hi} high-impact events loaded for this week; no new trades ${NEWS_WINDOW_MIN} min before or after those for ${marketCurrencies(app.marketKey).join('/')}, and for 5 min after a sudden price spike. The backtest does not include news pauses.`
+                        : (app.news.ok === false ? 'the news calendar could not be reached (' + app.news.err + '), so only the price-spike pause is active.' : 'loading the news calendar...')
+                }</div>`;
+            }
+            const pr = SPEED_PROFILES[app.speed] || SPEED_PROFILES.normal;
+            const tfNote = `<div class="text-[10px] font-mono text-emerald-700 leading-snug">Speed: ${pr.label} · ${pr.base}s candles · the M5 / H1 / H4 rules above run on ${pr.names.m5} / ${pr.names.h1} / ${pr.names.h4} candles.</div>`;
+            list.innerHTML = visibleStrategies().map(st => {
                 const active = st.id === app.strategyId;
+                const info = btInfo(st);
                 return `
                     <button type="button" onclick="selectStrategy('${st.id}')"
                         class="w-full text-left p-2.5 rounded-xl border transition flex items-start justify-between gap-2 ${
@@ -1239,21 +1589,20 @@
                         <div class="pr-1">
                             <div class="text-xs font-bold ${active ? 'text-emerald-950' : 'text-emerald-900'}">${st.name}</div>
                             <div class="text-[10px] text-emerald-700/80 mt-0.5 leading-snug">${st.desc}</div>
+                            <div class="text-[9px] font-mono text-emerald-600 mt-0.5">Works on: ${STRATEGY_FOR[(STRATEGY_MARKETS[st.id] || ['all'])[0]]}</div>
                         </div>
                         <div class="shrink-0 text-right">
-                            <span class="inline-block font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-lg ${
-                                (st.liveWr != null && st.liveWr >= 60) ? 'bg-emerald-600 text-white' : 'bg-emerald-200 text-emerald-900'
-                            }">
-                                ${wrText(st)}
-                            </span>
-                            <div class="text-[9px] font-mono text-emerald-700 mt-0.5">REAL WIN RATE</div>
+                            <span class="inline-block font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-lg ${info.cls}">${info.txt}</span>
+                            <div class="text-[9px] font-mono text-emerald-700 mt-0.5">BACKTEST WIN RATE</div>
+                            <div class="text-[9px] font-mono text-slate-500 leading-snug">${info.sub}</div>
                         </div>
                     </button>
                 `;
-            }).join('');
+            }).join('') + note + tfNote + newsNote;
         }
 
         window.selectStrategy = function(id) {
+            if (!strategyApplies(id, app.marketKey)) { setStatus('That strategy is not built for ' + MARKETS[app.marketKey].name + '.', 'text-rose-400'); return; }
             app.strategyId = id;
             scanStrategiesOnLiveMarket();
             updateAdminSessionRecord();
@@ -1302,6 +1651,7 @@
             } catch (e) {
                 if (t.orderState === 'sending') {
                     if (app.openTrade === t) app.openTrade = null;
+                    const rkf = riskToday(true); rkf.trades = Math.max(0, rkf.trades - 1); saveRisk();
                     setStatus('LIVE order failed: ' + e.message, 'text-rose-400');
                     stopBot();
                     updateUI();
@@ -1353,11 +1703,23 @@
                 }
             }
 
+            if (isLive && app.derivBalance > 0 && stake > app.derivBalance * 0.25) {
+                stopBot('Stake $' + stake.toFixed(2) + ' is more than 25% of your Deriv balance ($' + app.derivBalance.toFixed(2) + '). Lower the stake: a few losses would wipe out the account.');
+                return;
+            }
+
             if (app.botPotCurrent < stake) {
                 setStatus('Bot Pot too low for stake! Add funds in Step 1.', 'text-rose-400');
                 stopBot();
                 return;
             }
+
+            const lim = safetyLimits();
+            const rk = riskToday(isLive);
+            if (rk.lossStreak >= lim.lossStreak) { stopBot(rk.lossStreak + ' losses in a row. Bot stopped to protect your money. Take a break, review the trades, then press Start.'); return; }
+            if (rk.pnl <= -lim.dailyLoss) { stopBot('Daily loss limit of $' + lim.dailyLoss.toFixed(2) + ' reached. Bot stopped for today.'); return; }
+            if (rk.trades >= lim.maxTrades) { stopBot('Maximum of ' + lim.maxTrades + ' trades reached for today. Bot stopped.'); return; }
+            if (modeLabel !== 'MANUAL' && !/^FORCE/.test(modeLabel) && Date.now() - rk.lastCloseAt < lim.cooldown * 1000) return;   // pause between trades
 
             const slPriceDist = (dynamicSetup && dynamicSetup.slDist) ? dynamicSetup.slDist : m.vol * 0.45;
             const tpPriceDist = (dynamicSetup && dynamicSetup.tpDist) ? dynamicSetup.tpDist : (slPriceDist * (tpDollar / slDollar));
@@ -1401,6 +1763,7 @@
                 placeLiveOrder(t, side, m, stake, tpDollar, slDollar, mult);
             }
 
+            rk.trades++; saveRisk();
             setStatus(`${isLive ? 'LIVE ORDER - ' : ''}${modeLabel}: ${side} ${m.name} @ ${entry.toFixed(m.decimals)}`, side === 'BUY' ? 'text-emerald-400' : 'text-rose-400');
             updateUI();
             drawChart();
@@ -1459,6 +1822,11 @@
             app.botPotCurrent = Number((app.botPotCurrent + realizedPnl).toFixed(2));
             if (!t.live && !app.derivConnected) app.derivBalance = Number((app.derivBalance + realizedPnl).toFixed(2));
             app.streakCount = isWin ? app.streakCount + 1 : 0;
+            const rk = riskToday(!!t.live);
+            rk.pnl = Number((rk.pnl + realizedPnl).toFixed(2));
+            rk.lossStreak = isWin ? 0 : rk.lossStreak + 1;
+            rk.lastCloseAt = Date.now();
+            saveRisk();
 
             app.history.unshift({
                 time: t.time,
@@ -1482,7 +1850,68 @@
                 stopBot();
             } else {
                 setStatus(`${isWin ? 'WIN +' : 'LOSS '}$${realizedPnl.toFixed(2)} • Streak ${app.streakCount}/${goal} • Scanning next setup...`, isWin ? 'text-emerald-400' : 'text-rose-400');
+                const lim = safetyLimits();
+                if (app.isRunning) {
+                    if (rk.pnl <= -lim.dailyLoss) stopBot('LOSS $' + Math.abs(realizedPnl).toFixed(2) + '. Daily loss limit of $' + lim.dailyLoss.toFixed(2) + ' reached. Bot stopped for today.');
+                    else if (rk.lossStreak >= lim.lossStreak) stopBot(rk.lossStreak + ' losses in a row. Bot stopped to protect your money. Take a break, review the trades, then press Start.');
+                }
             }
+        }
+
+        // ======== ONE place for every strategy's entry rule: used by the live bot and by the backtester ========
+        // returns null (no setup), { noData: true } (needs history Deriv does not have), or { side, label, setup }
+        function strategySignal(strategyId, close, spikeNow) {
+            if (!strategyApplies(strategyId, app.marketKey)) return null;
+            const m = MARKETS[app.marketKey];
+            if (strategyId === 'VOLATILITY_BOT') {
+                const vb = evaluateVolatilityBot();
+                if (vb.noData) return { noData: true };
+                return vb.signal ? { side: vb.signal, label: 'VOLATILITY BOT', setup: vb } : null;
+            }
+            if (strategyId === 'V75_ULTIMATE') {
+                const v75 = computeV75Signals(app.candles);
+                const rsiAligned = (v75.bias === 'BULLISH' && v75.rsi >= 48 && v75.rsi <= 72) ||
+                                   (v75.bias === 'BEARISH' && v75.rsi >= 28 && v75.rsi <= 52);
+                return (v75.squeezeBreak && rsiAligned) ? { side: v75.bias === 'BULLISH' ? 'BUY' : 'SELL', label: 'V75 ULTIMATE' } : null;
+            }
+            if (['SMC_GLOBAL', 'HTF_SNIPER', 'ULTIMATE', 'TREND_RIDER'].includes(strategyId)) {
+                const fn = { SMC_GLOBAL: evaluateSmcGlobal, HTF_SNIPER: evaluateHtfSniper, ULTIMATE: evaluateUltimate, TREND_RIDER: evaluateTrendRider }[strategyId];
+                const label = { SMC_GLOBAL: 'SMC CONFLUENCE', HTF_SNIPER: 'HTF SNIPER', ULTIMATE: 'ULTIMATE', TREND_RIDER: 'TREND RIDER' }[strategyId];
+                const r = fn();
+                if (r.noData) return { noData: true };
+                if (r.signal && !(strategyId === 'ULTIMATE' && spikeNow)) return { side: r.signal, label, setup: r };
+                return null;
+            }
+            if (strategyId === 'SCALP_1M_EMA_CROSS') {
+                const closes = app.candles.slice(-25).map(c => c.close);
+                const ema9 = calcEMA(closes.slice(-9), 9);
+                const ema21 = calcEMA(closes, 21);
+                const rsi7 = calcRSI(closes, 7);
+                if (ema9 > ema21 && rsi7 > 52 && rsi7 < 78) return { side: 'BUY', label: '1M EMA SCALP' };
+                if (ema9 < ema21 && rsi7 < 48 && rsi7 > 22) return { side: 'SELL', label: '1M EMA SCALP' };
+                return null;
+            }
+            if (strategyId === 'SCALP_ORDERBLOCK') {
+                const c0 = app.candles[app.candles.length - 1];
+                const c1 = app.candles[app.candles.length - 2] || c0;
+                const lowerWick = Math.min(c0.open, c0.close) - c0.low;
+                const upperWick = c0.high - Math.max(c0.open, c0.close);
+                const body = Math.abs(c0.close - c0.open) || m.vol * 0.05;
+                if (lowerWick > body * 1.1 && c0.close > c1.open) return { side: 'BUY', label: 'FVG LIQUIDITY SCALP' };
+                if (upperWick > body * 1.1 && c0.close < c1.open) return { side: 'SELL', label: 'FVG LIQUIDITY SCALP' };
+                return null;
+            }
+            if (strategyId === 'SCALP_BOLLINGER_SNAP') {
+                const slice = app.candles.slice(-20).map(c => c.close);
+                const mean = slice.reduce((a, b) => a + b, 0) / slice.length;
+                const std = Math.sqrt(slice.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / slice.length) || m.vol * 0.5;
+                if (close <= mean - 1.65 * std) return { side: 'BUY', label: 'BB SNAP SCALP' };
+                if (close >= mean + 1.65 * std) return { side: 'SELL', label: 'BB SNAP SCALP' };
+                return null;
+            }
+            // shared rule (Scalp Streak): real H1 trend + price near a real 1-minute support/resistance level
+            const nearZone = app.favZones.some(z => Math.abs(close - z.price) < m.vol * 1.35);
+            return nearZone ? { side: app.htfBias === 'BULLISH' ? 'BUY' : 'SELL', label: 'AI AUTO' } : null;
         }
 
         // --- Live Tick / Candle Loop (driven by REAL Deriv ticks) ---
@@ -1492,8 +1921,10 @@
             const frac = String(price).split('.')[1];
             if (frac && frac.length > m.decimals) m.decimals = Math.min(frac.length, 6);
             const close = Number(price.toFixed(m.decimals));
+            app.lastTickAt = Date.now(); app.closedNotified = false;
+            if (isRealMarket(app.marketKey) && Date.now() - app.news.fetchedAt > 3600000) loadNews();
             const prev = app.candles[app.candles.length - 1];
-            const bucket = Math.floor((epoch || Date.now() / 1000) / CANDLE_SECONDS) * CANDLE_SECONDS;
+            const bucket = Math.floor((epoch || Date.now() / 1000) / app.candleSec) * app.candleSec;
 
             let newCandle = false;
             if (prev.time && bucket === prev.time) {
@@ -1518,59 +1949,20 @@
             const curR = app.candles[app.candles.length - 1].high - app.candles[app.candles.length - 1].low;
             const spikeNow = avgR > 0 && curR > 3 * avgR;
             const spikeBlocked = spikeNow && document.getElementById('marketGuardToggle').checked;
+            if (spikeNow && isRealMarket(app.marketKey)) app.spikeUntil = Date.now() + 5 * 60000;
+            const newsReason = app.isRunning ? newsBlockReason(app.marketKey) : '';
+            if (newsReason && !app.openTrade) {
+                if (app.newsNotified !== newsReason) { app.newsNotified = newsReason; setStatus(newsReason, 'text-amber-300'); }
+            } else if (!newsReason) { app.newsNotified = ''; }
 
             if (app.openTrade) {
                 evaluateOpenTrade(close);
-            } else if (app.isRunning && app.dataReady && !spikeBlocked) {
-                if (app.strategyId === 'VOLATILITY_BOT') {
-                    const vb = evaluateVolatilityBot();
-                    if (vb.noData && !app.warnedNoTf) { app.warnedNoTf = true; setStatus('Volatility Bot needs 210+ real H1 candles from Deriv, which are not available for this market.', 'text-amber-300'); }
-                    if (vb.signal) {
-                        executeOrder(vb.signal, 'VOLATILITY BOT', vb);
-                    }
-                } else if (app.strategyId === 'V75_ULTIMATE') {
-                    const v75 = computeV75Signals(app.candles);
-                    const rsiAligned = (v75.bias === 'BULLISH' && v75.rsi >= 48 && v75.rsi <= 72) ||
-                                       (v75.bias === 'BEARISH' && v75.rsi >= 28 && v75.rsi <= 52);
-                    if (v75.squeezeBreak && rsiAligned) {
-                        executeOrder(v75.bias === 'BULLISH' ? 'BUY' : 'SELL', 'V75 ULTIMATE');
-                    }
-                } else if (['SMC_GLOBAL', 'HTF_SNIPER', 'ULTIMATE', 'TREND_RIDER'].includes(app.strategyId)) {
-                    const fn = { SMC_GLOBAL: evaluateSmcGlobal, HTF_SNIPER: evaluateHtfSniper, ULTIMATE: evaluateUltimate, TREND_RIDER: evaluateTrendRider }[app.strategyId];
-                    const label = { SMC_GLOBAL: 'SMC CONFLUENCE', HTF_SNIPER: 'HTF SNIPER', ULTIMATE: 'ULTIMATE', TREND_RIDER: 'TREND RIDER' }[app.strategyId];
-                    const r = fn();
-                    if (r.noData) {
-                        if (!app.warnedNoTf) { app.warnedNoTf = true; setStatus('This strategy needs real higher-timeframe history from Deriv, which is not available for this market.', 'text-amber-300'); }
-                    } else if (r.signal && !(app.strategyId === 'ULTIMATE' && spikeNow)) {
-                        executeOrder(r.signal, label, r);
-                    }
-                } else if (app.strategyId === 'SCALP_1M_EMA_CROSS') {
-                    const closes = app.candles.slice(-25).map(c => c.close);
-                    const ema9 = calcEMA(closes.slice(-9), 9);
-                    const ema21 = calcEMA(closes, 21);
-                    const rsi7 = calcRSI(closes, 7);
-                    if (ema9 > ema21 && rsi7 > 52 && rsi7 < 78) executeOrder('BUY', '1M EMA SCALP');
-                    else if (ema9 < ema21 && rsi7 < 48 && rsi7 > 22) executeOrder('SELL', '1M EMA SCALP');
-                } else if (app.strategyId === 'SCALP_ORDERBLOCK') {
-                    const c0 = app.candles[app.candles.length - 1];
-                    const c1 = app.candles[app.candles.length - 2] || c0;
-                    const lowerWick = Math.min(c0.open, c0.close) - c0.low;
-                    const upperWick = c0.high - Math.max(c0.open, c0.close);
-                    const body = Math.abs(c0.close - c0.open) || m.vol * 0.05;
-                    if (lowerWick > body * 1.1 && c0.close > c1.open) executeOrder('BUY', 'FVG LIQUIDITY SCALP');
-                    else if (upperWick > body * 1.1 && c0.close < c1.open) executeOrder('SELL', 'FVG LIQUIDITY SCALP');
-                } else if (app.strategyId === 'SCALP_BOLLINGER_SNAP') {
-                    const slice = app.candles.slice(-20).map(c => c.close);
-                    const mean = slice.reduce((a, b) => a + b, 0) / slice.length;
-                    const std = Math.sqrt(slice.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / slice.length) || m.vol * 0.5;
-                    if (close <= mean - 1.65 * std) executeOrder('BUY', 'BB SNAP SCALP');
-                    else if (close >= mean + 1.65 * std) executeOrder('SELL', 'BB SNAP SCALP');
-                } else {
-                    const nearZone = app.favZones.some(z => Math.abs(close - z.price) < m.vol * 1.35);
-                    if (nearZone) {
-                        const side = app.htfBias === 'BULLISH' ? 'BUY' : 'SELL';
-                        executeOrder(side, 'AI AUTO');
-                    }
+            } else if (app.isRunning && app.dataReady && !spikeBlocked && !newsReason) {
+                const sig = strategySignal(app.strategyId, close, spikeNow);
+                if (sig && sig.noData) {
+                    if (!app.warnedNoTf) { app.warnedNoTf = true; setStatus('This strategy needs real higher-timeframe history from Deriv, which is not available for this market.', 'text-amber-300'); }
+                } else if (sig) {
+                    executeOrder(sig.side, sig.label, sig.setup || null);
                 }
             }
 
@@ -1810,6 +2202,9 @@
 
         // --- Bot Start / Stop Controls ---
         function startBot() {
+            // pressing Start again after a losing streak counts as "I took a break"; the daily limits still apply
+            riskToday(document.getElementById('realOrdersToggle').checked).lossStreak = 0;
+            saveRisk();
             app.isRunning = true;
             const btn = document.getElementById('startStopBtn');
             btn.textContent = '⏹ STOP AUTO-TRADING BOT';
@@ -1817,7 +2212,28 @@
             setStatus('🤖 Bot Active • Scanning for high-probability setup...', 'text-emerald-400');
         }
 
-        function stopBot() {
+        // Daily safety counters. Live and simulated trades are counted separately; they survive a page reload.
+        function riskToday(live) {
+            const day = new Date().toDateString();
+            if (!app.riskLoaded) {
+                app.riskLoaded = true;
+                try { const saved = JSON.parse(localStorage.getItem('deriv_risk_v1') || 'null'); if (saved && saved.day === day && saved.live && saved.sim) app.risk = saved; } catch (e) {}
+            }
+            if (app.risk.day !== day) app.risk = { day, live: { trades: 0, pnl: 0, lossStreak: 0, lastCloseAt: 0 }, sim: { trades: 0, pnl: 0, lossStreak: 0, lastCloseAt: 0 } };
+            return live ? app.risk.live : app.risk.sim;
+        }
+        function saveRisk() { try { localStorage.setItem('deriv_risk_v1', JSON.stringify(app.risk)); } catch (e) {} }
+        function safetyLimits() {
+            return {
+                cooldown: Math.max(0, Number(document.getElementById('cooldownSecInput').value) || 0),
+                lossStreak: Math.max(1, Number(document.getElementById('lossStreakStopInput').value) || 3),
+                maxTrades: Math.max(1, Number(document.getElementById('maxTradesDayInput').value) || 20),
+                dailyLoss: Math.max(0.5, Number(document.getElementById('dailyLossInput').value) || 3)
+            };
+        }
+
+        function stopBot(reason) {
+            if (reason) setStatus(reason, 'text-amber-300');
             app.isRunning = false;
             const btn = document.getElementById('startStopBtn');
             btn.textContent = '▶ START AUTO-TRADING BOT';
@@ -1890,6 +2306,7 @@
                     return;
                 }
                 app.marketKey = e.target.value;
+                ensureStrategyFits();
                 app.openTrade = null;
                 app.customLines = [];
                 initMarketData(app.marketKey);
@@ -1898,9 +2315,35 @@
                 drawChart();
             });
 
+            setInterval(() => {
+                if (app.dataReady && isRealMarket(app.marketKey) && app.lastTickAt && Date.now() - app.lastTickAt > 120000 && !app.closedNotified) {
+                    app.closedNotified = true;
+                    setStatus('No live prices for 2 minutes. This market is probably closed (weekend or session break). The bot waits and will not trade until prices resume.', 'text-amber-300');
+                }
+            }, 30000);
+
+            document.getElementById('speedSelect').addEventListener('change', (e) => {
+                if (app.openTrade && app.openTrade.live) {
+                    e.target.value = app.speed;
+                    setStatus('A live trade is open. Wait for it to close before changing speed.', 'text-rose-400');
+                    return;
+                }
+                app.openTrade = null;
+                initMarketData(app.marketKey);
+                updateUI();
+                drawChart();
+                const p = SPEED_PROFILES[app.speed];
+                setStatus('Speed: ' + p.label + ' (' + p.base + '-second candles; ' + p.names.m5 + '/' + p.names.h1 + '/' + p.names.h4 + ' for the trend rules). Expect more trades. Check the backtest cards: a strategy that loses at normal speed can lose faster here.', 'text-amber-300');
+            });
+
             document.getElementById('rescanStrategiesBtn').addEventListener('click', () => {
-                scanStrategiesOnLiveMarket();
-                setStatus('↻ Market rescanned — live strategy win rates updated.', 'text-emerald-600');
+                runBacktest(true);
+            });
+            ['stakeInput', 'multInput', 'tpDollarInput', 'slDollarInput'].forEach(id => {
+                document.getElementById(id).addEventListener('change', () => {
+                    clearTimeout(btTimer);
+                    btTimer = setTimeout(() => runBacktest(false), 800);
+                });
             });
 
             const bottomStratSel = document.getElementById('bottomStrategySelect');
