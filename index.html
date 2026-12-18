@@ -752,7 +752,7 @@
             streakCount: 0,
             ws: null,
             dataWs: null, dataReady: false, pendingReq: new Map(), reqSeq: 1, liveTrades: {}, derivCurrency: 'USD', tf: { m5: [], h1: [], h4: [] }, warnedNoTf: false, bt: null, btRunning: false, btData: null, speed: 'normal', candleSec: 60,
-            btMsg: '', btMsgCls: '', noTfAt: 0,
+            btMsg: '', btMsgCls: '', noTfAt: 0, whyAt: 0, scanStartAt: 0,
             lastConn: null, reconnecting: false, reconnectTok: 0, authFailed: false, wsPing: null,
             risk: { day: '', live: { trades: 0, pnl: 0, lossStreak: 0, lastCloseAt: 0 }, sim: { trades: 0, pnl: 0, lossStreak: 0, lastCloseAt: 0 } }, riskLoaded: false,
             news: { events: [], fetchedAt: 0, ok: null, loading: false, err: '' }, spikeUntil: 0, newsNotified: '', lastTickAt: 0, closedNotified: false,
@@ -1636,7 +1636,8 @@
             if (!r.trades) return { txt: 'no setups', cls: 'bg-emerald-200 text-emerald-900', sub: 'never triggered in this period' };
             const wr = (r.wins / r.trades * 100).toFixed(1);
             const cls = r.net > 0 ? (r.trades >= 30 ? 'bg-emerald-600 text-white' : 'bg-amber-200 text-amber-900') : 'bg-rose-200 text-rose-900';
-            const sub = r.trades + ' trades · net ' + (r.net >= 0 ? '+' : '-') + '$' + Math.abs(r.net).toFixed(2) + ' · worst streak ' + r.maxLoseStreak + 'L' + (r.trades < 30 ? ' · few trades' : '');
+            const spanDays = Math.max((app.bt.to - app.bt.from) / 86400, 0.01);
+            const sub = r.trades + ' trades (~' + (r.trades / spanDays).toFixed(r.trades / spanDays >= 10 ? 0 : 1) + '/day) · net ' + (r.net >= 0 ? '+' : '-') + '$' + Math.abs(r.net).toFixed(2) + ' · worst streak ' + r.maxLoseStreak + 'L' + (r.trades < 30 ? ' · few trades' : '');
             return { txt: wr + '%', cls, sub };
         }
 
@@ -1816,7 +1817,10 @@
             if (rk.lossStreak >= lim.lossStreak) { stopBot(rk.lossStreak + ' losses in a row. Bot stopped to protect your money. Take a break, review the trades, then press Start.'); return; }
             if (rk.pnl <= -lim.dailyLoss) { stopBot('Daily loss limit of $' + lim.dailyLoss.toFixed(2) + ' reached. Bot stopped for today.'); return; }
             if (rk.trades >= lim.maxTrades) { stopBot('Maximum of ' + lim.maxTrades + ' trades reached for today. Bot stopped.'); return; }
-            if (modeLabel !== 'MANUAL' && !/^FORCE/.test(modeLabel) && Date.now() - rk.lastCloseAt < lim.cooldown * 1000) return;   // pause between trades
+            if (modeLabel !== 'MANUAL' && !/^FORCE/.test(modeLabel) && Date.now() - rk.lastCloseAt < lim.cooldown * 1000) {   // pause between trades
+                if (Date.now() - app.whyAt > 2000) { app.whyAt = Date.now(); setStatus('🤖 Bot Active • ' + modeLabel + ' setup found, but the ' + lim.cooldown + '-second pause after your last trade is still running (' + Math.ceil((lim.cooldown * 1000 - (Date.now() - rk.lastCloseAt)) / 1000) + 's left).', 'text-amber-300'); }
+                return;
+            }
 
             const slPriceDist = (dynamicSetup && dynamicSetup.slDist) ? dynamicSetup.slDist : m.vol * 0.45;
             const tpPriceDist = (dynamicSetup && dynamicSetup.tpDist) ? dynamicSetup.tpDist : (slPriceDist * (tpDollar / slDollar));
@@ -1923,6 +1927,7 @@
             rk.pnl = Number((rk.pnl + realizedPnl).toFixed(2));
             rk.lossStreak = isWin ? 0 : rk.lossStreak + 1;
             rk.lastCloseAt = Date.now();
+            app.scanStartAt = Date.now();
             saveRisk();
 
             app.history.unshift({
@@ -1953,6 +1958,83 @@
                     else if (rk.lossStreak >= lim.lossStreak) stopBot(rk.lossStreak + ' losses in a row. Bot stopped to protect your money. Take a break, review the trades, then press Start.');
                 }
             }
+        }
+
+        function explainWaiting(id, close) {
+            const m = MARKETS[app.marketKey];
+            const pr = SPEED_PROFILES[app.speed] || SPEED_PROFILES.normal, nm = pr.names;
+            const pct = (d) => (Math.abs(d) / close * 100).toFixed(2) + '%';
+            try {
+                if (id === 'V75_ULTIMATE') {
+                    const v = computeV75Signals(app.candles);
+                    const ok = (v.bias === 'BULLISH' && v.rsi >= 48 && v.rsi <= 72) || (v.bias === 'BEARISH' && v.rsi >= 28 && v.rsi <= 52);
+                    return 'trend ' + v.bias.toLowerCase() + ', breakout candle ' + (v.squeezeBreak ? 'yes' : 'not yet') + ', RSI ' + v.rsi.toFixed(0) + (ok ? ' (in range)' : ' (outside the entry range)');
+                }
+                if (id === 'VOLATILITY_BOT') {
+                    const c = app.tf.h1.map(x => x.close); if (c.length < 210) return '';
+                    const e50 = calcEMA(c, 50), e50p = calcEMA(c.slice(0, -1), 50), e200 = calcEMA(c, 200), px = c[c.length - 1];
+                    const bull = px > e50 && e50 >= e200 && e50 >= e50p, bear = px < e50 && e50 <= e200 && e50 <= e50p;
+                    const sw = m5SweepInfo(app.tf.m5);
+                    return nm.h1 + ' trend ' + (bull ? 'up' : bear ? 'down' : 'unclear (no trade in an unclear trend)') + ', ' + nm.m5 + ' liquidity sweep ' + (sw ? (sw.bull ? 'up' : sw.bear ? 'down' : 'not seen yet') : 'n/a');
+                }
+                if (id === 'SMC_GLOBAL') {
+                    const h4 = app.tf.h4, c = h4.map(x => x.close); if (c.length < 30) return '';
+                    const ema = calcEMA(c, 20), emaP = calcEMA(c.slice(0, -1), 20);
+                    const bias = c[c.length - 1] > ema && ema >= emaP ? 'up' : (c[c.length - 1] < ema && ema <= emaP ? 'down' : 'unclear');
+                    const rng = h4.slice(-21, -1), eq = (Math.max(...rng.map(x => x.high)) + Math.min(...rng.map(x => x.low))) / 2;
+                    const sw = m5SweepInfo(app.tf.m5);
+                    return nm.h4 + ' bias ' + bias + ', price in ' + (app.tf.m5[app.tf.m5.length - 1].close < eq ? 'discount (buy side)' : 'premium (sell side)') + ', ' + nm.m5 + ' sweep ' + (sw ? (sw.bull ? 'up' : sw.bear ? 'down' : 'not seen yet') : 'n/a');
+                }
+                if (id === 'HTF_SNIPER' || id === 'ULTIMATE') {
+                    const zones = htfZones(app.tf.h1, id === 'HTF_SNIPER' ? 3 : 2);
+                    if (!zones.length) return 'no ' + nm.h1 + ' zone with ' + (id === 'HTF_SNIPER' ? '3+' : '2+') + ' touches that is still unbroken';
+                    const z = zones.slice().sort((a, b) => Math.abs(close - a.price) - Math.abs(close - b.price))[0];
+                    let extra = '';
+                    if (id === 'ULTIMATE') {
+                        const sw = fractalSwings(app.tf.h1, 2), H = sw.highs, L = sw.lows;
+                        if (H.length >= 2 && L.length >= 2) extra = nm.h1 + ' structure ' + (H[H.length - 1].p > H[H.length - 2].p && L[L.length - 1].p > L[L.length - 2].p ? 'bullish' : (H[H.length - 1].p < H[H.length - 2].p && L[L.length - 1].p < L[L.length - 2].p ? 'bearish' : 'unclear')) + ', ';
+                    }
+                    return extra + zones.length + ' zone(s); nearest ' + z.type.toLowerCase() + ' is ' + pct(close - z.price) + ' away, waiting for price to reach it' + (id === 'HTF_SNIPER' ? ' and show a rejection candle' : '');
+                }
+                if (id === 'TREND_RIDER') {
+                    const sw = fractalSwings(app.tf.m5.slice(-100), 2), H = sw.highs, L = sw.lows;
+                    if (H.length < 2 || L.length < 2) return 'not enough swing points yet';
+                    const bull = H[H.length - 1].p > H[H.length - 2].p && L[L.length - 1].p > L[L.length - 2].p, bear = H[H.length - 1].p < H[H.length - 2].p && L[L.length - 1].p < L[L.length - 2].p;
+                    if (bull) return nm.m5 + ' structure up, waiting for a break above ' + H[H.length - 1].p.toFixed(m.decimals) + ' (' + pct(H[H.length - 1].p - close) + ' away)';
+                    if (bear) return nm.m5 + ' structure down, waiting for a break below ' + L[L.length - 1].p.toFixed(m.decimals) + ' (' + pct(L[L.length - 1].p - close) + ' away)';
+                    return nm.m5 + ' structure unclear (no clean higher highs/lows or lower highs/lows)';
+                }
+                if (id === 'SCALP_1M_EMA_CROSS') {
+                    const closes = app.candles.slice(-25).map(c => c.close);
+                    const e9 = calcEMA(closes.slice(-9), 9), e21 = calcEMA(closes, 21), r7 = calcRSI(closes, 7);
+                    return 'EMA9 is ' + (e9 > e21 ? 'above' : 'below') + ' EMA21, RSI(7) ' + r7.toFixed(0) + ' (needs ' + (e9 > e21 ? '52-78' : '22-48') + ')';
+                }
+                if (id === 'SCALP_ORDERBLOCK') {
+                    const c0 = app.candles[app.candles.length - 1], body = Math.abs(c0.close - c0.open) || m.vol * 0.05;
+                    const lw = (Math.min(c0.open, c0.close) - c0.low) / body, uw = (c0.high - Math.max(c0.open, c0.close)) / body;
+                    return 'waiting for a long-wick rejection candle (wick over 1.1x the body); now ' + Math.max(lw, uw).toFixed(1) + 'x';
+                }
+                if (id === 'SCALP_BOLLINGER_SNAP') {
+                    const sl = app.candles.slice(-20).map(c => c.close), mean = sl.reduce((a, b) => a + b, 0) / sl.length;
+                    const sd = Math.sqrt(sl.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / sl.length) || m.vol * 0.5;
+                    const z = (close - mean) / sd;
+                    return 'price is ' + (z >= 0 ? '+' : '') + z.toFixed(1) + ' standard deviations from the 20-candle average (needs beyond +/-1.65)';
+                }
+                if (id === 'SCALP_STREAK') {
+                    if (!app.favZones.length) return 'no real support/resistance level with 2+ touches yet';
+                    const z = app.favZones.slice().sort((a, b) => Math.abs(close - a.price) - Math.abs(close - b.price))[0];
+                    return 'H1 trend ' + app.htfBias.toLowerCase() + ', nearest ' + z.type.toLowerCase() + ' is ' + Math.abs(close - z.price).toFixed(m.decimals) + ' away (needs under ' + (m.vol * 1.35).toFixed(m.decimals) + ')';
+                }
+            } catch (e) { /* display only */ }
+            return '';
+        }
+
+        function freqText(id) {
+            const bt = app.bt && app.bt.market === app.marketKey ? app.bt : null, r = bt && bt.results[id];
+            if (!r || r.untestable) return '';
+            if (!r.trades) return ' • In the backtest this strategy found no setups at all on this market.';
+            const every = (bt.to - bt.from) / 60 / r.trades;
+            return ' • Backtest: about 1 setup every ' + (every < 90 ? Math.max(1, Math.round(every)) + ' min' : (every / 60).toFixed(1) + ' hours') + '.';
         }
 
         // ======== ONE place for every strategy's entry rule: used by the live bot and by the backtester ========
@@ -2060,6 +2142,11 @@
                     if (Date.now() - app.noTfAt > 60000) { app.noTfAt = Date.now(); setStatus('Waiting: ' + (dataShortfall(app.strategyId) || 'not enough real history') + '. This is missing market data from Deriv, not the backtest.', 'text-amber-300'); }
                 } else if (sig) {
                     executeOrder(sig.side, sig.label, sig.setup || null);
+                } else if (Date.now() - app.whyAt > 2000) {
+                    app.whyAt = Date.now();
+                    const waited = Math.floor((Date.now() - (app.scanStartAt || Date.now())) / 60000);
+                    const why = explainWaiting(app.strategyId, close);
+                    setStatus('🤖 Bot Active • no setup yet (waiting ' + (waited < 1 ? 'under 1 min' : waited + ' min') + ')' + (why ? ' • ' + why : '') + freqText(app.strategyId) + (waited >= 15 ? ' Tip: strategies with a higher "~/day" number on the cards trade more often.' : ''), 'text-emerald-400');
                 }
             }
 
@@ -2312,7 +2399,8 @@
             const btn = document.getElementById('startStopBtn');
             btn.textContent = '⏹ STOP AUTO-TRADING BOT';
             btn.className = 'w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-rose-600/25 transition';
-            setStatus('🤖 Bot Active • Scanning for high-probability setup...', 'text-emerald-400');
+            app.scanStartAt = Date.now(); app.whyAt = 0;
+            setStatus('🤖 Bot Active • watching the market. This line updates every few seconds to show what the strategy is waiting for.', 'text-emerald-400');
         }
 
         // Daily safety counters. Live and simulated trades are counted separately; they survive a page reload.
