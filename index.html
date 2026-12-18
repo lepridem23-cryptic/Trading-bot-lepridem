@@ -584,6 +584,22 @@
         };
         const STRATEGY_FOR = { v75: 'Volatility 75 only', volatility: 'Volatility indices', real: 'Forex, gold & other real markets (news-aware)', all: 'Any market' };
 
+        // Real history each strategy needs (M5 / H1 / H4 here mean the current speed's three timeframes)
+        const STRATEGY_DATA_NEEDS = {
+            VOLATILITY_BOT: { h1: 210, m5: 30 },
+            SMC_GLOBAL: { h4: 30, m5: 30 },
+            HTF_SNIPER: { h1: 60, m5: 30 },
+            ULTIMATE: { h1: 60, m5: 30 },
+            TREND_RIDER: { m5: 40 }
+        };
+        function dataShortfall(id) {
+            const need = STRATEGY_DATA_NEEDS[id];
+            if (!need || !app.dataReady) return '';
+            const pr = SPEED_PROFILES[app.speed] || SPEED_PROFILES.normal;
+            const lack = Object.keys(need).filter(k => app.tf[k].length < need[k]).map(k => need[k] + ' ' + pr.names[k] + ' candles (Deriv gave ' + app.tf[k].length + ')');
+            return lack.length ? 'needs ' + lack.join(' and ') : '';
+        }
+
         function isRealMarket(key) { return /^(frx|OTC_|cry)/.test(MARKETS[key].symbol); }
         function marketGroups(key) {
             const m = MARKETS[key], g = ['all'];
@@ -736,6 +752,8 @@
             streakCount: 0,
             ws: null,
             dataWs: null, dataReady: false, pendingReq: new Map(), reqSeq: 1, liveTrades: {}, derivCurrency: 'USD', tf: { m5: [], h1: [], h4: [] }, warnedNoTf: false, bt: null, btRunning: false, btData: null, speed: 'normal', candleSec: 60,
+            btMsg: '', btMsgCls: '', noTfAt: 0,
+            lastConn: null, reconnecting: false, reconnectTok: 0, authFailed: false, wsPing: null,
             risk: { day: '', live: { trades: 0, pnl: 0, lossStreak: 0, lastCloseAt: 0 }, sim: { trades: 0, pnl: 0, lossStreak: 0, lastCloseAt: 0 } }, riskLoaded: false,
             news: { events: [], fetchedAt: 0, ok: null, loading: false, err: '' }, spikeUntil: 0, newsNotified: '', lastTickAt: 0, closedNotified: false,
             adminLoggedIn: false,
@@ -956,6 +974,7 @@
         // --- REAL market data: Deriv public WebSocket (real 1-minute candles + live ticks) ---
         const DERIV_PUBLIC_WS = 'wss://api.derivws.com/trading/v1/options/ws/public';
         let marketFeedSeq = 0;
+        const FEED_RETRY = { ms: 800 };
         const TF_SECONDS = { m5: 300, h1: 3600, h4: 14400 };
         const TF_COUNT = { m5: 120, h1: 260, h4: 90 };
         // Speed profiles: base candle size + the three timeframes the strategies call M5 / H1 / H4.
@@ -1108,7 +1127,7 @@
 
         async function connectMarketData(marketKey) {
             const seq = ++marketFeedSeq;
-            if (app.dataWs) { try { app.dataWs.onclose = null; app.dataWs.close(); } catch (e) {} app.dataWs = null; }
+            if (app.dataWs) { try { clearInterval(app.dataWs._ping); app.dataWs.onclose = null; app.dataWs.close(); } catch (e) {} app.dataWs = null; }
             const m = MARKETS[marketKey];
             setStatus('Connecting to the real ' + m.name + ' market feed...', 'text-amber-300');
             try {
@@ -1117,7 +1136,7 @@
                 app.dataWs = ws;
                 await new Promise((res, rej) => {
                     const t = setTimeout(() => rej(new Error('Market data connection timed out')), 10000);
-                    ws.onopen = () => { clearTimeout(t); res(); };
+                    ws.onopen = () => { clearTimeout(t); ws._ping = setInterval(() => { try { if (ws.readyState === 1) ws.send(JSON.stringify({ ping: 1 })); } catch (e) {} }, KEEPALIVE.ms); res(); };
                     ws.onerror = () => { clearTimeout(t); rej(new Error('Market data connection failed')); };
                 });
                 ws.onmessage = (ev) => {
@@ -1131,6 +1150,7 @@
                     if (seq === marketFeedSeq && d.msg_type === 'tick' && d.tick) onRealTick(Number(d.tick.quote), Number(d.tick.epoch));
                 };
                 ws.onclose = () => {
+                    clearInterval(ws._ping);
                     if (seq !== marketFeedSeq) return;
                     app.dataReady = false;
                     setStatus('Market feed disconnected. Reconnecting in 3 seconds...', 'text-rose-400');
@@ -1141,22 +1161,30 @@
                     : { candles: ticksToCandles(await fetchTicks(ws, m.symbol, 1), app.candleSec) };
                 if (seq !== marketFeedSeq) return;
                 loadRealHistory(m, hist);
+                const tfProblems = [];
                 for (const k of Object.keys(TF_SECONDS)) {
-                    try {
-                        const r = await feedRequest(ws, { ticks_history: m.symbol, style: 'candles', granularity: TF_SECONDS[k], count: TF_COUNT[k], end: 'latest' });
+                    let got = null, lastErr = null;
+                    for (let attempt = 0; attempt < 3 && !got; attempt++) {
+                        try {
+                            const r = await feedRequest(ws, { ticks_history: m.symbol, style: 'candles', granularity: TF_SECONDS[k], count: TF_COUNT[k], end: 'latest' });
+                            const list = (r.candles || []).map(c => ({ time: Number(c.epoch), open: Number(c.open), high: Number(c.high), low: Number(c.low), close: Number(c.close) }));
+                            if (list.length) got = list; else lastErr = new Error('no candles returned');
+                        } catch (e) {
+                            lastErr = e;
+                            await new Promise(r => setTimeout(r, FEED_RETRY.ms));
+                        }
                         if (seq !== marketFeedSeq) return;
-                        app.tf[k] = (r.candles || []).map(c => ({ time: Number(c.epoch), open: Number(c.open), high: Number(c.high), low: Number(c.low), close: Number(c.close) }));
-                    } catch (e) {
-                        app.tf[k] = [];
-                        setStatus('Could not load real ' + k.toUpperCase() + ' history for ' + m.name + ': ' + e.message, 'text-amber-300');
                     }
+                    app.tf[k] = got || [];
+                    if (!got) tfProblems.push((SPEED_PROFILES[app.speed] || SPEED_PROFILES.normal).names[k] + ' (' + (lastErr ? lastErr.message : 'unknown') + ')');
                 }
+                app.tfProblems = tfProblems;
                 scanStrategiesOnLiveMarket();
                 const first = await feedRequest(ws, { ticks: m.symbol, subscribe: 1 });
                 if (seq !== marketFeedSeq) return;
                 app.dataReady = true;
                 if (first && first.tick) onRealTick(Number(first.tick.quote), Number(first.tick.epoch));
-                setStatus('Live ' + m.name + ' feed connected (real Deriv prices).', 'text-emerald-400');
+                setStatus('Live ' + m.name + ' feed connected (real Deriv prices).' + (app.tfProblems && app.tfProblems.length ? ' WARNING: could not load ' + app.tfProblems.join(', ') + '. Strategies that need those candles are unavailable on this market.' : ''), app.tfProblems && app.tfProblems.length ? 'text-amber-300' : 'text-emerald-400');
                 loadMultipliers(ws, m);
                 if (isRealMarket(marketKey) && Date.now() - app.news.fetchedAt > 3600000) loadNews();
                 setTimeout(() => { if (seq === marketFeedSeq) runBacktest(false); }, 800);
@@ -1280,6 +1308,12 @@
             return res;
         }
 
+        function btStatus(text, cls) {
+            app.btMsg = text; app.btMsgCls = cls || '';
+            if (!app.isRunning) setStatus(text, cls);      // while the bot is running, its own status line is left alone
+            renderStrategyCards();
+        }
+
         async function runBacktest(forceDownload) {
             if (app.btRunning) return;
             const marketKey = app.marketKey, m = MARKETS[marketKey], seq = ++btSeq;
@@ -1296,7 +1330,7 @@
             try {
                 let data = app.btData;
                 if (forceDownload || !data || data.market !== marketKey || data.speed !== app.speed || Date.now() - data.at > 15 * 60000) {
-                    setStatus('Backtest: downloading real ' + m.name + ' price history from Deriv...', 'text-amber-300');
+                    btStatus('Backtest: downloading real ' + m.name + ' price history from Deriv...', 'text-amber-300');
                     ws = await openFeedSocket();
                     let m1;
                     if (app.candleSec >= 60) m1 = await fetchHistory(ws, m.symbol, app.candleSec, 5000);
@@ -1316,7 +1350,7 @@
                 const mine = visibleStrategies();
                 for (let i = 0; i < mine.length; i++) {
                     const st = mine[i];
-                    setStatus('Backtest ' + (i + 1) + '/' + mine.length + ': ' + st.name.replace(/^[^\w]+/, '') + ' on real ' + m.name + ' data...', 'text-amber-300');
+                    btStatus('Backtest ' + (i + 1) + '/' + mine.length + ': ' + st.name.replace(/^[^\w]+/, '') + ' on real ' + m.name + ' data...', 'text-amber-300');
                     const r = await backtestOne(st, data, P, m, guardOn, isCancelled);
                     if (r === null) return;
                     results[st.id] = r;
@@ -1328,13 +1362,13 @@
                 const prof = rows.filter(x => x.r.net > 0).sort((a, b) => b.r.net - a.r.net);
                 if (prof.length) {
                     const b = prof[0];
-                    setStatus('Backtest done (' + spanText(to - from) + ' of real ' + m.name + '). Best here: ' + b.st.name.replace(/^[^\w]+/, '') + ', ' + (b.r.wins / b.r.trades * 100).toFixed(1) + '% win rate, net +$' + b.r.net.toFixed(2) + ' over ' + b.r.trades + ' trades. Past results do not guarantee future results.', 'text-emerald-600');
+                    btStatus('Backtest done (' + spanText(to - from) + ' of real ' + m.name + '). Best here: ' + b.st.name.replace(/^[^\w]+/, '') + ', ' + (b.r.wins / b.r.trades * 100).toFixed(1) + '% win rate, net +$' + b.r.net.toFixed(2) + ' over ' + b.r.trades + ' trades. Past results do not guarantee future results.', 'text-emerald-600');
                 } else {
-                    setStatus('Backtest done (' + spanText(to - from) + ' of real ' + m.name + '): no strategy was profitable with your Stake / Multiplier / TP / SL. Try another market or different TP and SL before trading live.', 'text-amber-500');
+                    btStatus('Backtest done (' + spanText(to - from) + ' of real ' + m.name + '): no strategy was profitable with your Stake / Multiplier / TP / SL. Try another market or different TP and SL before trading live.', 'text-amber-500');
                 }
             } catch (e) {
                 if (ws) { try { ws.close(); } catch (x) {} }
-                setStatus('Backtest failed: ' + e.message, 'text-rose-400');
+                btStatus('Backtest failed: ' + e.message, 'text-rose-400');
             } finally {
                 app.btRunning = false;
                 renderStrategyCards();
@@ -1379,13 +1413,49 @@
             return body;
         }
 
-        async function connectDerivAccount(appId, rawToken, accountIdInput) {
+        // Deriv closes a connection after 2 minutes with no traffic, so we ping every 25 seconds
+        // and, if the connection drops anyway, reconnect automatically (token kept in memory only, never saved).
+        const KEEPALIVE = { ms: 25000 };
+        const RECONNECT_DELAYS = [2, 5, 10, 20, 30, 60, 60, 60];
+
+        function scheduleDerivReconnect() {
+            if (!app.lastConn || app.reconnecting) return;
+            app.reconnecting = true;
+            const myTok = ++app.reconnectTok;
+            const tryOnce = (n) => {
+                if (n >= RECONNECT_DELAYS.length) {
+                    app.reconnecting = false;
+                    setStatus('Could not reconnect to Deriv after ' + RECONNECT_DELAYS.length + ' tries. Press Connect again.' + (app.openTrade && app.openTrade.live ? ' Your open live trade still closes at its take-profit / stop-loss at Deriv: check your Deriv account.' : ''), 'text-rose-600');
+                    return;
+                }
+                setTimeout(async () => {
+                    if (myTok !== app.reconnectTok || !app.lastConn) return;
+                    setStatus('Reconnecting to Deriv (try ' + (n + 1) + ' of ' + RECONNECT_DELAYS.length + ')...', 'text-amber-300');
+                    app.authFailed = false;
+                    const ok = await connectDerivAccount(app.lastConn.appId, app.lastConn.token, app.lastConn.accountId, { reconnect: true });
+                    if (myTok !== app.reconnectTok) return;
+                    if (ok) {
+                        app.reconnecting = false;
+                        setStatus('Reconnected to Deriv. ' + (app.isRunning ? 'The bot is still running.' : ''), 'text-emerald-600');
+                    } else if (app.authFailed) {
+                        app.reconnecting = false;
+                        setStatus('Deriv rejected the token (it may have been revoked or expired). Paste a new token and press Connect.', 'text-rose-600');
+                    } else {
+                        tryOnce(n + 1);
+                    }
+                }, RECONNECT_DELAYS[n] * 1000);
+            };
+            tryOnce(0);
+        }
+
+        async function connectDerivAccount(appId, rawToken, accountIdInput, opts = {}) {
             const token = (rawToken || '').replace(/[\s'"]+/g, '');
             const cleanAppId = (appId || '').replace(/[\s'"]+/g, '');
             const wantedId = (accountIdInput || '').replace(/[\s'"]+/g, '');
 
-            if (!cleanAppId) { derivMsg('Please enter your App ID from developers.deriv.com.', 'err'); return; }
-            if (!token) { derivMsg('Please paste a valid Deriv API token.', 'err'); return; }
+            if (!cleanAppId) { derivMsg('Please enter your App ID from developers.deriv.com.', 'err'); return false; }
+            if (!token) { derivMsg('Please paste a valid Deriv API token.', 'err'); return false; }
+            if (!opts.reconnect) { app.reconnectTok++; app.reconnecting = false; }
 
             if (app.ws) {
                 try { app.ws.onclose = null; app.ws.close(); } catch (e) {}
@@ -1432,12 +1502,15 @@
                     ws.onopen = () => { opened = true; clearTimeout(t); resolve(); };
                     ws.onerror = () => { if (!opened) { clearTimeout(t); reject(new Error('WebSocket connection failed. The one-time URL may have expired; try again.')); } };
                     ws.onclose = () => {
-                        if (app.derivConnected && app.ws === ws) {
+                        if (app.ws !== ws) return;
+                        clearInterval(app.wsPing);
+                        if (app.derivConnected) {
                             app.derivConnected = false;
                             const pill = document.getElementById('connStatusPill');
-                            if (pill) { pill.textContent = 'DISCONNECTED'; }
-                            setStatus('Deriv connection closed. Reconnect to place live orders.' + (app.openTrade && app.openTrade.live ? ' A live trade is open: its take-profit and stop-loss stay active at Deriv, so check your Deriv account.' : ''), 'text-rose-600');
+                            if (pill) { pill.textContent = 'RECONNECTING...'; }
+                            setStatus('Deriv connection dropped. Reconnecting automatically...' + (app.openTrade && app.openTrade.live ? ' Your open live trade is safe: its take-profit and stop-loss are held by Deriv.' : ''), 'text-amber-300');
                             updateUI();
+                            scheduleDerivReconnect();
                         }
                     };
                     ws.onmessage = (event) => {
@@ -1498,7 +1571,7 @@
 
                 // Live orders are switched on automatically ONLY for demo accounts
                 const realToggle = document.getElementById('realOrdersToggle');
-                if (realToggle) realToggle.checked = isDemo;
+                if (realToggle && !opts.reconnect) realToggle.checked = isDemo;
 
                 derivMsg(`Connected to ${app.derivLoginId} (${app.derivAccountType})!`, 'ok');
                 document.getElementById('derivModal').classList.add('hidden');
@@ -1506,12 +1579,32 @@
                 updateAdminSessionRecord();
                 updateUI();
 
+                app.lastConn = { appId: cleanAppId, token, accountId: String(chosen.account_id) };
+                clearInterval(app.wsPing);
+                app.wsPing = setInterval(() => {
+                    try { if (app.ws && app.ws.readyState === WebSocket.OPEN) app.ws.send(JSON.stringify({ ping: 1 })); } catch (e) {}
+                }, KEEPALIVE.ms);
+
                 try {
                     app.ws.send(JSON.stringify({ balance: 1, subscribe: 1 }));
                     app.ws.send(JSON.stringify({ profit_table: 1, description: 1, limit: 15 }));
                 } catch (e) {}
+
+                // After a reconnect, pick up any live trade that was open (it may have closed while we were offline)
+                Object.keys(app.liveTrades).forEach(cid => {
+                    derivRequest({ proposal_open_contract: 1, contract_id: Number(cid) || cid, subscribe: 1 })
+                        .then(r => { if (r && r.proposal_open_contract) onLiveContract(r.proposal_open_contract); })
+                        .catch(e => setStatus('Could not re-check open trade #' + cid + ': ' + e.message + ' - check your Deriv account.', 'text-rose-600'));
+                });
+                return true;
             } catch (err) {
-                derivMsg(err.message || String(err), 'err');
+                const msg = err.message || String(err);
+                derivMsg(msg, 'err');
+                if (opts.reconnect) {
+                    app.authFailed = /Deriv returned 40[13]/.test(msg);
+                    setStatus('Reconnect failed: ' + msg, 'text-rose-600');
+                }
+                return false;
             }
         }
 
@@ -1535,6 +1628,8 @@
         }
 
         function btInfo(st) {
+            const sf = dataShortfall(st.id);
+            if (sf) return { txt: 'no data', cls: 'bg-slate-200 text-slate-700', sub: sf + ' - cannot trade here' };
             const r = (app.bt && app.bt.market === app.marketKey) ? app.bt.results[st.id] : null;
             if (!r) return { txt: app.btRunning ? 'testing...' : 'not tested', cls: 'bg-emerald-200 text-emerald-900', sub: '' };
             if (r.untestable) return { txt: 'no data', cls: 'bg-slate-200 text-slate-700', sub: 'needs history Deriv lacks for this market' };
@@ -1562,8 +1657,9 @@
             }
             if (!list) return;
             const bt = app.bt && app.bt.market === app.marketKey ? app.bt : null;
+            const btLine = app.btMsg ? `<div class="text-[10px] font-mono text-emerald-800 leading-snug pt-1">${app.btMsg}</div>` : '';
             const note = `<div class="text-[10px] font-mono text-slate-500 leading-snug pt-1">${bt
-                ? `Backtest: each strategy replayed on the last ${spanText(bt.to - bt.from)} of real ${MARKETS[app.marketKey].name} prices, using your Stake $${bt.params.stake}, x${bt.params.mult}, TP $${bt.params.tp}, SL $${bt.params.sl}. One decision per ${bt.base}-second candle, no fees. If TP and SL are both touched in the same candle it counts as a loss. Past results do not guarantee future results.`
+                ? `Backtest: each strategy replayed on the last ${spanText(bt.to - bt.from)} of real ${MARKETS[app.marketKey].name} prices, using your Stake $${bt.params.stake}, x${bt.params.mult}, TP $${bt.params.tp}, SL $${bt.params.sl}. One decision per ${bt.base}-second candle, no fees. If TP and SL are both touched in the same candle it counts as a loss. Past results do not guarantee future results. The backtest is information only: it never blocks or starts a trade.`
                 : 'Backtest results appear here once real market history has been downloaded.'}</div>`;
             let newsNote = '';
             if (isRealMarket(app.marketKey)) {
@@ -1598,7 +1694,7 @@
                         </div>
                     </button>
                 `;
-            }).join('') + note + tfNote + newsNote;
+            }).join('') + btLine + note + tfNote + newsNote;
         }
 
         window.selectStrategy = function(id) {
@@ -1684,6 +1780,7 @@
             const liveReady = !!(app.derivConnected && app.ws && app.ws.readyState === WebSocket.OPEN);
             if (!app.dataReady) { setStatus('Waiting for the real market feed before trading...', 'text-amber-300'); return; }
             if (wantLive && !liveReady) {
+                if (app.reconnecting) { setStatus('Reconnecting to Deriv... new orders wait until the connection is back.', 'text-amber-300'); return; }
                 setStatus('Live Deriv Orders is ON but no Deriv account is connected. Connect in Step 1, or switch it off to simulate.', 'text-rose-400');
                 stopBot();
                 return;
@@ -1960,7 +2057,7 @@
             } else if (app.isRunning && app.dataReady && !spikeBlocked && !newsReason) {
                 const sig = strategySignal(app.strategyId, close, spikeNow);
                 if (sig && sig.noData) {
-                    if (!app.warnedNoTf) { app.warnedNoTf = true; setStatus('This strategy needs real higher-timeframe history from Deriv, which is not available for this market.', 'text-amber-300'); }
+                    if (Date.now() - app.noTfAt > 60000) { app.noTfAt = Date.now(); setStatus('Waiting: ' + (dataShortfall(app.strategyId) || 'not enough real history') + '. This is missing market data from Deriv, not the backtest.', 'text-amber-300'); }
                 } else if (sig) {
                     executeOrder(sig.side, sig.label, sig.setup || null);
                 }
@@ -2202,6 +2299,12 @@
 
         // --- Bot Start / Stop Controls ---
         function startBot() {
+            const sf = dataShortfall(app.strategyId);
+            if (sf) {
+                const nm = ((STRATEGIES.find(x => x.id === app.strategyId) || {}).name || 'This strategy').replace(/^[^\w]+/, '');
+                setStatus(nm + ' cannot start: ' + sf + '. This is missing market data from Deriv, not the backtest. Pick another strategy or market.', 'text-rose-400');
+                return;
+            }
             // pressing Start again after a losing streak counts as "I took a break"; the daily limits still apply
             riskToday(document.getElementById('realOrdersToggle').checked).lossStreak = 0;
             saveRisk();
